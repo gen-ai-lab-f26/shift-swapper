@@ -5,7 +5,7 @@
 
 [One sentence: who it's for, and the job it does for them.]
 
-[See it work](#see-it-work) · [Try it](https://example.com) · [Code](https://github.com/gen-ai-lab-f26/your-repo)
+[See it work](#see-it-work) · [Try it](https://example.com) · [Code](https://github.com/gen-ai-lab-f26/shift-swapper)
 
 ## Who it's for
 
@@ -31,7 +31,7 @@
 
 ## Evidence
 
-Baseline: [doing it by hand, or a plain AI chat]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/your-repo/blob/main/TEST_LOG.md).
+Baseline: [doing it by hand, or a plain AI chat]. The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/shift-swapper/blob/main/TEST_LOG.md).
 
 | Check | Baseline | [Product name] |
 | --- | --- | --- |
