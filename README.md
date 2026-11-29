@@ -1,9 +1,9 @@
-# [Product name]
+# Shift Swapper
 
-> **One line:** [Who is it for, and what job does it do for them?]
+> **One line:** A busy general manager, [name], of a NYC cafe, [name]. Before, last minute shift call-outs and swaps created a scheduling nightmare for [name]. Now, with Shift Swapper, they let the agent read the time-off requests that come in at the last minute, suggest alternative employees to cover based on real availability, and draft messages that require manual approval from [GM name]. 
 
-- **Team:** [Names]
-- **Product Page:** `https://gen-ai-lab-f26.github.io/[your-repo]/`
+- **Team:** Skylar Glass, Raquel Shayani, Jared Shear
+- **Product Page:** `https://gen-ai-lab-f26.github.io/[swift-swapper]/`
 - **Live app or demo:** [Link, if you have one]
 
 ## Start here
