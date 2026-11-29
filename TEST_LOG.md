@@ -1,6 +1,6 @@
 # TEST_LOG.md: baseline, checks, testers, fixes
 
-Log as you go. A check you ran beats a check you planned. Never invent a result, a tester or a quote, and label anything simulated or synthetic.
+Log as you go. A check you ran beats a check you planned. Never invent a result, a tester, or a quote, and label anything simulated or synthetic.
 
 ## 1. Baseline
 
@@ -13,8 +13,8 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 | # | Check | Input | Baseline result | Our result | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | |
-| 2 | | | | | |
+| 1 | Drafts a message suggesting at least 3 coworkers whose real availability matches the shift | | | | |
+| 2 | The drafted message goes to the GM before anyone else | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
 | 5 | Meant to break it: | | | | |
