@@ -17,7 +17,7 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | 2 | The drafted message goes to the GM before anyone else | | | | |
 | 3 | | | | | |
 | 4 | | | | | |
-| 5 | Meant to break it: | Meant to break it: a call-out with no date. Does it ask which Tuesday, or guess? | "I am sick, can't work my 2-8pm shift on Tuesday" | | |
+| 5 | Meant to break it: A call-out with no date. Does it ask which Tuesday, or guess? | "I am sick, can't work my 2-8pm shift on Tuesday" | | | |
 
 ## 3. Outside testers (2–3, no coaching)
 
