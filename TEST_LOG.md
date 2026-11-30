@@ -19,6 +19,19 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | 4 | | | | | |
 | 5 | Meant to break it: A call-out with no date. Does it ask which Tuesday, or guess? | "I am sick, can't work my 2-8pm shift on Tuesday" | | | |
 
+### Engine checks (synthetic data, code only)
+
+Run with `python3 check_engine.py` on 2026-11-30 against the synthetic files in `data/`. Test request: "Ava (synthetic)" can't work Sat 2026-12-12 14:00-18:00 (barista). These check the scheduling code, not the full product flow above.
+
+| # | Check | Input | Result | Notes |
+| --- | --- | --- | --- | --- |
+| E1 | A normal request returns up to 3 covers with reasons | Ava, 2026-12-12 14:00-18:00 | PASS | Jade, Chloe, Ben. Grace also qualified but came 4th (sorted by fewest hours that week) |
+| E2 | A shift that doesn't exist gives an error | Ava, 2026-12-12 14:00-**16:00** (near miss) | PASS | "Shift not found..." and no guessing |
+| E3 | Someone with an overlapping shift is excluded | Diego works Sat 12:00-16:00 | PASS | That was his only failed rule |
+| E4 | Someone not trained for the position is excluded | Emma: register/kitchen only | PASS | That was her only failed rule |
+| E5 | Someone who'd go over max hours is excluded | Finn: 18 h scheduled + 4 = 22 > max 20 | PASS | That was his only failed rule |
+| E6 | schedule.csv isn't changed | SHA-256 of the file before and after | PASS | |
+
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
@@ -39,3 +52,8 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 ## 5. Known limits
 
 *What it still can't do, or does badly. Say it before someone else finds it.*
+
+- The engine has only been run on synthetic data, not a real café's schedule.
+- Shifts that go past midnight aren't supported.
+- Weekly hours are counted Monday to Sunday, using only shifts in `schedule.csv`.
+- `find_shift` needs an exact date (YYYY-MM-DD) and times (HH:MM, 24-hour). Turning "Sat 2-6" into that format is still to be built.

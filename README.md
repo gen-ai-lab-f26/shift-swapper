@@ -62,4 +62,27 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 ## Running it
 
-[Ask your agent to write the exact install and run commands here and in `AGENTS.md`.]
+Right now this is only the core scheduling logic: plain Python, no LLM, no web app, no API key. Everything runs on **synthetic** (fake) data in `data/`.
+
+**You need:** Python 3.12 or newer. Check with `python3 --version`. Nothing else to install.
+
+**See an example swap.** This finds up to 3 coworkers who could cover a fake Saturday 14:00-18:00 barista shift, and says why each one qualified:
+
+```bash
+python3 swap_engine.py
+```
+
+**Run the checks.** Each one prints PASS or FAIL:
+
+```bash
+python3 check_engine.py
+```
+
+**What's in it:**
+
+| File | What it does |
+| --- | --- |
+| `data/staff.csv` | 10 fake workers: positions, max weekly hours, availability |
+| `data/schedule.csv` | One fake week of shifts (Dec 7-13, 2026) |
+| `swap_engine.py` | `find_shift()` finds the exact shift or says "shift not found". `find_covers()` suggests up to 3 coworkers who aren't working then, are trained for the position, are available for the whole shift, and stay at or under max hours. It only reads the CSVs and never changes the schedule. |
+| `check_engine.py` | Checks that the rules above work |

@@ -6,14 +6,14 @@ Your agent reads this file first. Keep it short and current.
 
 - **What this builds:** [One or two sentences]
 - **Who it's for:** see `INTENT.md`
-- **Stack:** [For example: Python 3.12, one HTML page, the OpenRouter API]
+- **Stack:** Python 3.12+ with only the standard library (no installs). Data lives in CSV files in `data/` (synthetic for now). No LLM, web app or API key yet.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
 
-- **Install:** `[For example: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt]`
-- **Run:** `[For example: python app.py]`
-- **Check:** `[For example: python tests/check.py]`
+- **Install:** Nothing to install. Needs Python 3.12 or newer (`python3 --version`).
+- **Run:** `python3 swap_engine.py` (example: finds covers for a synthetic Sat 14:00-18:00 shift)
+- **Check:** `python3 check_engine.py` (prints PASS/FAIL per check; exit code 0 means all passed)
 
 ## Rules
 
