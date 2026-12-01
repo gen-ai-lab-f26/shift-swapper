@@ -4,7 +4,7 @@ Your agent reads this file first. Keep it short and current.
 
 ## Project
 
-- **What this builds:** [One or two sentences]
+- **What this builds:** A tool for a small café's GM: when a worker can't make a shift, it finds that exact shift and suggests up to 3 coworkers who aren't already working then, are trained for the position, are available, and stay under their max hours, then drafts a message the GM approves before anything is sent or the schedule changes. Today only the scheduling engine (`swap_engine.py`) exists, running on the synthetic data in `data/`.
 - **Who it's for:** see `INTENT.md`
 - **Stack:** Python 3.12+ with only the standard library (no installs). Data lives in CSV files in `data/` (synthetic for now). No LLM, web app or API key yet.
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
