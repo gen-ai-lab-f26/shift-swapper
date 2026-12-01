@@ -3,7 +3,7 @@
 > **One line:** A busy general manager, [name], of a NYC cafe, [name]. Before, last minute shift call-outs and swaps created a scheduling nightmare for [name]. Now, with Shift Swapper, they let the agent read the time-off requests that come in at the last minute, suggest alternative employees to cover based on real availability, and draft messages that require manual approval from [GM name]. 
 
 - **Team:** Skylar Glass, Raquel Shayani, Jared Shear
-- **Product Page:** `https://gen-ai-lab-f26.github.io/[swift-swapper]/`
+- **Product Page:** `https://gen-ai-lab-f26.github.io/shift-swapper/`
 - **Live app or demo:** [Link, if you have one]
 
 ## Start here
