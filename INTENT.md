@@ -1,6 +1,7 @@
 # INTENT.md: one-page product brief
 
-**Product:** Shift-swapper (working name) · **Team:** Raquel, Skylar, Jared · **Product Page:** TBD
+**Product:** Shift-swapper (working name) · **Team:** Raquel, Skylar, Jared · **Product Page:** https://gen-ai-lab-f26.github.io/shift-swapper/
+
 
 ## 1. Who is it for?
 - **The people:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. We're confirming a specific café and GM by Dec 1.
