@@ -78,6 +78,14 @@ python3 swap_engine.py
 python3 check_engine.py
 ```
 
+**Try the staff call-out page.** A worker picks their name and the shift they can't work, adds a reason if they want, and sends it to the GM. Start it, then open http://localhost:8000 in your browser (Ctrl+C stops it):
+
+```bash
+python3 app.py
+```
+
+Each call-out is saved as a row in `data/callouts.csv` for the GM page to read later. It never changes the schedule and doesn't message anyone.
+
 **What's in it:**
 
 | File | What it does |
@@ -86,3 +94,5 @@ python3 check_engine.py
 | `data/schedule.csv` | One fake week of shifts (Dec 7-13, 2026) |
 | `swap_engine.py` | `find_shift()` finds the exact shift or says "shift not found". `find_covers()` suggests up to 3 coworkers who aren't working then, are trained for the position, are available for the whole shift, and stay at or under max hours. It only reads the CSVs and never changes the schedule. |
 | `check_engine.py` | Checks that the rules above work |
+| `app.py` | Runs the staff call-out page (standard-library web server, no installs) |
+| `web/staff.html` | The staff call-out page itself |

@@ -32,6 +32,18 @@ Run with `python3 check_engine.py` on 2026-11-30 against the synthetic files in 
 | E5 | Someone who'd go over max hours is excluded | Finn: 18 h scheduled + 4 = 22 > max 20 | PASS | That was his only failed rule |
 | E6 | schedule.csv isn't changed | SHA-256 of the file before and after | PASS | |
 
+### Staff call-out page checks (synthetic data)
+
+Run on 2026-12-01 by starting `python3 app.py` and using the page in a headless browser at phone width, plus direct requests to the server.
+
+| # | Check | Input | Result | Notes |
+| --- | --- | --- | --- | --- |
+| S1 | Picking a name lists only that worker's shifts | Ava (synthetic) | PASS | Showed her 3 shifts: Mon Dec 7, Wed Dec 9, Sat Dec 12 |
+| S2 | A call-out is saved for the GM | Ava, Sat Dec 12 2-6 PM, reason "Fever, so sorry" | PASS | One new row in `data/callouts.csv` with status "new" |
+| S3 | The same shift can't be called out twice | Same request again | PASS | "You've already called out of this shift. Your GM has it." |
+| S4 | A shift that isn't on the schedule is refused | Ava, 2026-12-12 14:00-16:00, sent straight to the server | PASS | Engine's "Shift not found" message, nothing saved |
+| S5 | Engine checks still pass and schedule.csv is unchanged | `python3 check_engine.py` | PASS | 6/6 |
+
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
