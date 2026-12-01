@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shift Swapper</title>
+<style>
+  :root {
+    --bg: #fff4e6;
+    --bg-2: #ffe1c7;
+    --card: #ffffff;
+    --text: #2b1d14;
+    --muted: #8a6f5e;
+    --brand: #e8572a;
+    --brand-2: #f59e0b;
+    --ink-on-brand: #ffffff;
+    --bot: #ffffff;
+    --me: #e8572a;
+    --line: #f1d9c4;
+    --ok: #1f9d6b;
+    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
+      --brand: #ff7a4d; --brand-2: #fbbf24; --bot: #33271f; --me: #ff7a4d; --line: #4a382c;
+      --ok: #3ccf96; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
+                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    color: var(--text);
+    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
+
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
+    transform: rotate(-6deg);
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  /* Step 1: who are you */
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+  .panel h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .panel p { margin: 0 0 14px; color: var(--muted); }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+  .person {
+    font: inherit; color: inherit; background: var(--bg); border: 2px solid transparent; border-radius: 18px;
+    padding: 12px 6px 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .person:hover, .person:focus-visible { transform: translateY(-2px); border-color: var(--brand); outline: none; }
+  .avatar {
+    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; color: #fff; font-size: 1.1rem;
+  }
+  .person span { font-weight: 600; font-size: .95rem; }
+
+  /* Step 2: chat */
+  .chat-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .chat-top .avatar { width: 38px; height: 38px; font-size: .95rem; }
+  .chat-top b { display: block; }
+  .chat-top small { color: var(--muted); }
+  .switch { margin-left: auto; font: inherit; font-size: .85rem; color: var(--brand); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+
+  .messages { display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 86%; padding: 10px 14px; border-radius: 20px; animation: pop .25s ease-out both; word-wrap: break-word; }
+  .msg.bot { align-self: flex-start; background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
+  .msg.me { align-self: flex-end; background: var(--me); color: var(--ink-on-brand); border-bottom-right-radius: 6px; }
+  .msg p { margin: 0; }
+  .msg p + p { margin-top: 6px; }
+  .who { font-size: .75rem; font-weight: 700; color: var(--brand); margin-bottom: 2px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  .typing span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+  .typing span:nth-child(2) { animation-delay: .15s; }
+  .typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  .shift-card {
+    display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; text-align: left;
+    font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; cursor: pointer;
+    transition: border-color .12s ease, transform .12s ease;
+  }
+  .shift-card:hover, .shift-card:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: none; }
+  .shift-card:disabled { cursor: default; opacity: .55; transform: none; border-color: var(--line); }
+  .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
+  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 0; text-transform: uppercase; }
+  .cal b { display: block; font-size: 1.2rem; padding: 2px 0 4px; }
+  .shift-card .when { font-weight: 700; }
+  .shift-card .role { color: var(--muted); font-size: .9rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { font: inherit; font-size: .9rem; color: var(--brand); background: transparent; border: 2px solid var(--brand); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .chip:hover, .chip:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
+  .chip:disabled { opacity: .5; cursor: default; background: transparent; color: var(--brand); }
+
+  .done { text-align: center; }
+  .done .big { font-size: 42px; line-height: 1; margin-bottom: 4px; animation: bounce .6s ease-out; }
+  @keyframes bounce { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+  /* Message box pinned to the bottom like a texting app */
+  .composer {
+    position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--bg) 30%);
+  }
+  .composer form { max-width: 480px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+  .composer textarea {
+    flex: 1; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: 22px;
+    padding: 11px 16px; resize: none; height: 48px; max-height: 120px; box-shadow: var(--shadow);
+  }
+  .composer textarea:focus { outline: none; border-color: var(--brand); }
+  .send {
+    flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; font-size: 20px; color: #fff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
+  }
+  .send:disabled { opacity: .45; cursor: default; }
+  .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">☕</div>
+    <div>
+      <h1>Shift Swapper</h1>
+      <p>Can't make a shift? No stress.</p>
+    </div>
+  </header>
+
+  <section id="pick" class="panel">
+    <h2>Hey! Who's this? 👋</h2>
+    <p>Tap your name to get started.</p>
+    <div id="people" class="people"></div>
+  </section>
+
+  <section id="chat" hidden>
+    <div class="chat-top">
+      <div id="me-avatar" class="avatar"></div>
+      <div><b id="me-name"></b><small>Messaging your GM's shift helper</small></div>
+      <button id="switch" class="switch" type="button">Not you?</button>
+    </div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+  </section>
+
+  <p class="note">Demo with made-up (synthetic) staff. Nothing changes on the schedule until your GM approves it.</p>
+</main>
+
+<div id="composer" class="composer" hidden>
+  <form id="form">
+    <textarea id="text" rows="1" maxlength="500" aria-label="Your message"
+      placeholder="e.g. so sorry, can't do Sat 2-6"></textarea>
+    <button id="send" class="send" type="submit" aria-label="Send" disabled>➤</button>
+  </form>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+  const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
+  let schedule = [];
+  let worker = null;
+  let lastMessage = "";
+
+  // ---------- small helpers ----------
+  const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
+  const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function avatar(e, name) {
+    e.textContent = displayName(name).charAt(0).toUpperCase();
+    e.style.background = colorFor(name);
+  }
+  function time12(hhmm) {
+    let [h, m] = hhmm.split(":").map(Number);
+    return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
+  }
+  const monthDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const describe = (s) => `${DAYS[s.day] || s.day}, ${monthDay(s.date)}, ${time12(s.start)} to ${time12(s.end)} (${s.position})`;
+  const scrollDown = () => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+  function say(from, ...lines) {
+    const m = el("div", "msg " + from);
+    if (from === "bot") m.appendChild(el("div", "who", "Shift helper"));
+    lines.forEach((l) => m.appendChild(typeof l === "string" ? el("p", null, l) : l));
+    $("messages").appendChild(m);
+    scrollDown();
+    return m;
+  }
+  async function botSays(...lines) {
+    const t = el("div", "msg bot typing");
+    t.innerHTML = "<span></span><span></span><span></span>";
+    $("messages").appendChild(t);
+    scrollDown();
+    await new Promise((r) => setTimeout(r, 550));
+    t.remove();
+    return say("bot", ...lines);
+  }
+  function lockButtons(container) {
+    container.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  }
+
+  function shiftCard(s, onPick) {
+    const b = el("button", "shift-card");
+    b.type = "button";
+    const cal = el("div", "cal");
+    cal.appendChild(el("i", null, s.day));
+    cal.appendChild(el("b", null, String(Number(s.date.slice(8)))));
+    const txt = el("div");
+    txt.appendChild(el("div", "when", `${time12(s.start)} to ${time12(s.end)}`));
+    txt.appendChild(el("div", "role", `${DAYS[s.day]}, ${monthDay(s.date)} · ${s.position}`));
+    b.append(cal, txt);
+    b.addEventListener("click", () => onPick(s, b));
+    return b;
+  }
+  function chip(label, onClick) {
+    const c = el("button", "chip", label);
+    c.type = "button";
+    c.addEventListener("click", onClick);
+    return c;
+  }
+
+  // ---------- step 1: pick your name ----------
+  async function load() {
+    try {
+      schedule = await (await fetch("/api/shifts")).json();
+    } catch (e) {
+      $("people").textContent = "Couldn't load the schedule. Is the server running?";
+      return;
+    }
+    [...new Set(schedule.map((s) => s.worker))].sort().forEach((name) => {
+      const b = el("button", "person");
+      b.type = "button";
+      const a = el("div", "avatar");
+      avatar(a, name);
+      b.append(a, el("span", null, displayName(name)));
+      b.addEventListener("click", () => start(name));
+      $("people").appendChild(b);
+    });
+  }
+
+  function start(name) {
+    worker = name;
+    avatar($("me-avatar"), name);
+    $("me-name").textContent = displayName(name);
+    $("messages").innerHTML = "";
+    $("pick").hidden = true;
+    $("chat").hidden = false;
+    $("composer").hidden = false;
+    say("bot", `Hi ${displayName(name)}! 👋 Which shift can't you make?`,
+            "Just tell me in your own words, like you'd text your GM.");
+    $("text").focus();
+  }
+
+  $("switch").addEventListener("click", () => {
+    worker = null;
+    $("chat").hidden = true;
+    $("composer").hidden = true;
+    $("pick").hidden = false;
+  });
+
+  // ---------- step 2: the worker writes their message ----------
+  $("text").addEventListener("input", () => {
+    $("send").disabled = !$("text").value.trim();
+    $("text").style.height = "48px";
+    $("text").style.height = Math.min($("text").scrollHeight + 4, 120) + "px";
+  });
+  $("text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); }
+  });
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const message = $("text").value.trim();
+    if (!message || !worker) return;
+    lastMessage = message;
+    say("me", message);
+    $("text").value = "";
+    $("text").style.height = "48px";
+    $("send").disabled = true;
+
+    let r;
+    try {
+      const res = await fetch("/api/understand", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ worker, message }),
+      });
+      r = await res.json();
+    } catch (err) {
+      return botSays("Hmm, I couldn't reach the server. Check your connection and try again.");
+    }
+    if (!r.ok) return botSays(r.error);
+    reply(r);
+  });
+
+  // ---------- step 3: show what was understood, and ALWAYS ask to confirm ----------
+  async function reply(r) {
+    if (!r.shifts.length) {
+      return botSays("I don't see any shifts for you this week, so there's nothing to call out of. 🙂");
+    }
+    if (r.status === "one_match") {
+      const box = el("div");
+      box.appendChild(shiftCard(r.matches[0], confirm));
+      box.appendChild(el("div", "chips")).appendChild(chip("No, it's a different one", () => { lockButtons(box); showAll(); }));
+      return botSays("Sorry to hear that. Is this the shift? Tap it to confirm.", box);
+    }
+    if (r.status === "several") {
+      const box = el("div");
+      r.matches.forEach((s) => box.appendChild(shiftCard(s, confirm)));
+      box.appendChild(el("div", "chips")).appendChild(chip("None of these", () => { lockButtons(box); showAll(); }));
+      return botSays(`You have ${r.matches.length} shifts that could be "${r.understood}". Which one?`, box);
+    }
+    if (r.status === "no_match") {
+      const shown = r.close.length ? r.close : r.shifts;
+      const box = el("div");
+      shown.forEach((s) => box.appendChild(shiftCard(s, confirm)));
+      if (r.close.length && r.close.length < r.shifts.length) {
+        box.appendChild(el("div", "chips")).appendChild(chip("Show all my shifts", () => { lockButtons(box); showAll(); }));
+      }
+      return botSays(
+        `I read that as ${r.understood}, but you don't have a shift that matches.`,
+        r.close.length ? "Did you mean one of these?" : "Here are your shifts. Which one is it?", box);
+    }
+    // no_clues: no day or time in the message
+    const box = el("div");
+    r.shifts.forEach((s) => box.appendChild(shiftCard(s, confirm)));
+    return botSays("Got it. Which shift is it? Tap one, or tell me the day and time.", box);
+  }
+
+  function showAll() {
+    const mine = schedule.filter((s) => s.worker === worker)
+      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    const box = el("div");
+    mine.forEach((s) => box.appendChild(shiftCard(s, confirm)));
+    botSays("No problem. Here are all your shifts this week:", box);
+  }
+
+  // ---------- step 4: send the confirmed shift to the GM ----------
+  async function confirm(s, button) {
+    lockButtons(button.closest(".msg"));
+    say("me", `That's the one: ${describe(s)}`);
+    let out;
+    try {
+      const res = await fetch("/api/callout", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ worker: s.worker, date: s.date, start: s.start, end: s.end, message: lastMessage }),
+      });
+      out = await res.json();
+    } catch (err) {
+      return botSays("I couldn't send that. Check your connection and try again.");
+    }
+    if (!out.ok) return botSays(out.error);
+    const done = el("div", "done");
+    done.appendChild(el("div", "big", "🎉"));
+    done.appendChild(el("p", null, "")).appendChild(el("b", null, "Sent to your GM!"));
+    done.appendChild(el("p", null, "They'll find someone to cover. You're still on the schedule until they confirm, so keep an eye on your phone."));
+    const more = el("div", "chips");
+    more.appendChild(chip("Call out of another shift", () => {
+      lockButtons(done);
+      botSays("Sure, which one?");
+      $("text").focus();
+    }));
+    done.appendChild(more);
+    botSays(done);
+  }
+
+  load();
+</script>
+</body>
+</html>

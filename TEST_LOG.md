@@ -34,15 +34,20 @@ Run with `python3 check_engine.py` on 2026-11-30 against the synthetic files in 
 
 ### Staff call-out page checks (synthetic data)
 
-Run on 2026-12-01 by starting `python3 app.py` and using the page in a headless browser at phone width, plus direct requests to the server.
+Run on 2026-12-01 on Python 3.9, by starting `python3 app.py` and using the page in a headless browser at phone width, plus `python3 check_parser.py`. The page always shows the worker the shift it found and waits for them to tap it, so nothing is sent on a guess.
 
 | # | Check | Input | Result | Notes |
 | --- | --- | --- | --- | --- |
-| S1 | Picking a name lists only that worker's shifts | Ava (synthetic) | PASS | Showed her 3 shifts: Mon Dec 7, Wed Dec 9, Sat Dec 12 |
-| S2 | A call-out is saved for the GM | Ava, Sat Dec 12 2-6 PM, reason "Fever, so sorry" | PASS | One new row in `data/callouts.csv` with status "new" |
-| S3 | The same shift can't be called out twice | Same request again | PASS | "You've already called out of this shift. Your GM has it." |
-| S4 | A shift that isn't on the schedule is refused | Ava, 2026-12-12 14:00-16:00, sent straight to the server | PASS | Engine's "Shift not found" message, nothing saved |
-| S5 | Engine checks still pass and schedule.csv is unchanged | `python3 check_engine.py` | PASS | 6/6 |
+| P1 | Short messy text finds the exact shift | Ava: "so sorry, can't do sat 2-6" | PASS | Offered Sat Dec 12, 2-6 PM to confirm |
+| P2 | Spelled-out times | Ava: "cant make saturday 2pm to 6pm" | PASS | Same shift |
+| P3-P5 | Dates written different ways | "dec 9", "12/12", "tomorrow" | PASS | Each found the one shift on that date |
+| P6 | Message fits more than one shift | Ava: "can't make my 7am shift" | PASS | Asked her to pick Mon or Wed, didn't choose |
+| P7 | No day or time in the message | Ava: "I'm sick and can't come in" | PASS | Showed her shifts and asked which one |
+| P8 | **Meant to break it (check 5)** | Jade: "I am sick, can't work my 2-8pm shift on Tuesday" | PASS | Her Tuesday shift is 12-8 PM, so it said no shift matches 2-8 and offered her Tuesday 12-8 to confirm instead of guessing |
+| P9 | A day they don't work | Ava: "can't do friday" | PASS | Said nothing matches and showed her shifts |
+| S1 | A confirmed call-out is saved for the GM | Ava confirms Sat Dec 12 | PASS | One new row in `data/callouts.csv` with her message and status "new" |
+| S2 | The same shift can't be called out twice | Ava, Sat 2-6 again | PASS | "You've already called out of this shift. Your GM has it." |
+| S3 | Engine checks still pass and schedule.csv is unchanged | `python3 check_engine.py` | PASS | 6/6 |
 
 ## 3. Outside testers (2–3, no coaching)
 
@@ -68,4 +73,4 @@ Run on 2026-12-01 by starting `python3 app.py` and using the page in a headless 
 - The engine has only been run on synthetic data, not a real café's schedule.
 - Shifts that go past midnight aren't supported.
 - Weekly hours are counted Monday to Sunday, using only shifts in `schedule.csv`.
-- `find_shift` needs an exact date (YYYY-MM-DD) and times (HH:MM, 24-hour). Turning "Sat 2-6" into that format is still to be built.
+- The message reader uses plain rules, not AI. It understands days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". When it can't tell, it asks the worker to pick from their shifts.

@@ -64,7 +64,7 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 Right now this is only the core scheduling logic: plain Python, no LLM, no web app, no API key. Everything runs on **synthetic** (fake) data in `data/`.
 
-**You need:** Python 3.12 or newer. Check with `python3 --version`. Nothing else to install.
+**You need:** Python 3.9 or newer. Check with `python3 --version`. Nothing else to install.
 
 **See an example swap.** This finds up to 3 coworkers who could cover a fake Saturday 14:00-18:00 barista shift, and says why each one qualified:
 
@@ -78,13 +78,19 @@ python3 swap_engine.py
 python3 check_engine.py
 ```
 
-**Try the staff call-out page.** A worker picks their name and the shift they can't work, adds a reason if they want, and sends it to the GM. Start it, then open http://localhost:8000 in your browser (Ctrl+C stops it):
+**Try the staff call-out page.** A worker taps their name and types their message in their own words, like "so sorry, can't do sat 2-6". The page works out which of their shifts that means and shows it. The worker taps to confirm, and only then is it sent to the GM. Start it, then open http://localhost:8000 in your browser (Ctrl+C stops it):
 
 ```bash
 python3 app.py
 ```
 
-Each call-out is saved as a row in `data/callouts.csv` for the GM page to read later. It never changes the schedule and doesn't message anyone.
+Each confirmed call-out is saved as a row in `data/callouts.csv` (with the worker's own message) for the GM page to read later. It never changes the schedule and doesn't message anyone.
+
+**Check the message reader.** Runs 9 example messages through it, including one meant to break it:
+
+```bash
+python3 check_parser.py
+```
 
 **What's in it:**
 
@@ -95,4 +101,6 @@ Each call-out is saved as a row in `data/callouts.csv` for the GM page to read l
 | `swap_engine.py` | `find_shift()` finds the exact shift or says "shift not found". `find_covers()` suggests up to 3 coworkers who aren't working then, are trained for the position, are available for the whole shift, and stay at or under max hours. It only reads the CSVs and never changes the schedule. |
 | `check_engine.py` | Checks that the rules above work |
 | `app.py` | Runs the staff call-out page (standard-library web server, no installs) |
+| `parse_callout.py` | Reads a worker's own message (day, date, times) and finds which of their shifts it could mean. Plain rules, no AI yet |
+| `check_parser.py` | Checks the message reader on 9 example messages |
 | `web/staff.html` | The staff call-out page itself |

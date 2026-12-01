@@ -3,7 +3,11 @@
 Run:  python3 app.py
 Then open http://localhost:8000 in a browser.
 
-Python standard library only (no installs). It READS data/schedule.csv through
+The worker picks their name and types their message in their own words, like
+"can't do sat 2-6". parse_callout.py finds which of their shifts that means, and
+the worker confirms it before anything is saved. Nothing is ever guessed silently.
+
+Python standard library only (no installs, Python 3.9+). It READS data/schedule.csv through
 swap_engine.py and never changes it. Each call-out is added as one row to
 data/callouts.csv, which the GM page will read later. Nothing is sent to anyone.
 """
@@ -14,13 +18,14 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from parse_callout import understand
 from swap_engine import DATA_DIR, ShiftNotFoundError, find_shift, load_schedule
 
 PORT = 8000
 PAGE_FILE = Path(__file__).parent / "web" / "staff.html"
 CALLOUTS_FILE = DATA_DIR / "callouts.csv"
-CALLOUT_FIELDS = ["submitted_at", "worker", "date", "day", "start", "end", "position", "reason", "status"]
-MAX_REASON_LENGTH = 500
+CALLOUT_FIELDS = ["submitted_at", "worker", "date", "day", "start", "end", "position", "message", "status"]
+MAX_MESSAGE_LENGTH = 500
 
 
 def read_callouts():
@@ -38,7 +43,7 @@ def already_called_out(shift):
     )
 
 
-def save_callout(shift, reason):
+def save_callout(shift, message):
     """Add one row to data/callouts.csv (creates the file the first time)."""
     is_new = not CALLOUTS_FILE.exists()
     row = {
@@ -49,7 +54,7 @@ def save_callout(shift, reason):
         "start": shift["start"],
         "end": shift["end"],
         "position": shift["position"],
-        "reason": reason,
+        "message": message,
         "status": "new",  # the GM page will change this later
     }
     with open(CALLOUTS_FILE, "a", newline="", encoding="utf-8") as f:
@@ -81,16 +86,43 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(404, "Not found", "text/plain; charset=utf-8")
 
+    def _read_json(self):
+        length = int(self.headers.get("Content-Length", 0))
+        data = json.loads(self.rfile.read(length) or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("expected a JSON object")
+        return data
+
     def do_POST(self):
-        if self.path != "/api/callout":
+        if self.path == "/api/understand":
+            self._understand()
+        elif self.path == "/api/callout":
+            self._callout()
+        else:
             self._send(404, "Not found", "text/plain; charset=utf-8")
-            return
+
+    def _understand(self):
+        """Read the worker's own message and say which of their shifts it could mean."""
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            data = json.loads(self.rfile.read(length) or b"{}")
+            data = self._read_json()
+            worker = str(data["worker"])
+            message = " ".join(str(data.get("message", "")).split())[:MAX_MESSAGE_LENGTH]
+        except (ValueError, KeyError, TypeError):
+            self._json(400, {"ok": False, "error": "Please pick your name and write a message."})
+            return
+        if not worker or not message:
+            self._json(400, {"ok": False, "error": "Please pick your name and write a message."})
+            return
+        result = understand(worker, message)
+        result["ok"] = True
+        self._json(200, result)
+
+    def _callout(self):
+        try:
+            data = self._read_json()
             worker, date = data["worker"], data["date"]
             start, end = data["start"], data["end"]
-            reason = " ".join(str(data.get("reason", "")).split())[:MAX_REASON_LENGTH]
+            message = " ".join(str(data.get("message", "")).split())[:MAX_MESSAGE_LENGTH]
         except (ValueError, KeyError, TypeError):
             self._json(400, {"ok": False, "error": "Please pick your name and a shift."})
             return
@@ -98,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
         # Only accept a shift that really is on the schedule. No guessing.
         try:
             shift = find_shift(worker, date, start, end)
-        except ShiftNotFoundError as e:
+        except (ShiftNotFoundError, AttributeError) as e:
             self._json(400, {"ok": False, "error": str(e)})
             return
 
@@ -106,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(409, {"ok": False, "error": "You've already called out of this shift. Your GM has it."})
             return
 
-        self._json(200, {"ok": True, "callout": save_callout(shift, reason)})
+        self._json(200, {"ok": True, "callout": save_callout(shift, message)})
 
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")
