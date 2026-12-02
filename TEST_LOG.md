@@ -6,8 +6,8 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 
 *The easy option your product has to beat: doing it by hand, or pasting it into a plain AI chat.*
 
-- **Baseline we used:**
-- **Model or tool:**
+- **Baseline we used:** Doing it by hand: the worker texts the group chat, someone volunteers, and the GM checks by hand whether that person is already working, trained for the position, or would go into overtime.
+- **Model or tool:** A plain AI chat, pasting the schedule into ChatGPT and asking it to find a cover.
 
 ## 2. Checks (at least five, one meant to break it)
 
