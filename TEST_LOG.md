@@ -88,6 +88,24 @@ Run on 2026-12-05 on Python 3.14 with `python3 check_swap.py`, which works on co
 
 Found while testing in the browser: a demo run really changes `data/schedule.csv`, so afterwards `check_engine.py` crashed ("Shift not found" for Ava's Sat 2-6 shift, because Jade has it now). That's the demo working, not a bug in the engine, but the checks need the original synthetic week. Reset with `git checkout -- data/schedule.csv`, then all checks passed again. Added this to the README.
 
+### Worker status link and "no cover" message checks (synthetic data)
+
+Run on 2026-12-05 on Python 3.14 with `python3 check_status.py`, on copies of the data in a temporary folder. Then run by hand in a browser: Finn called out of Mon 7 AM on the staff page at phone width, tapped **Check on it**, the GM sent the "no cover" message, and Finn's status page showed it. Ava's Sat 2-6 was then taken all the way to covered while her status page was checked at each stage.
+
+| # | Check | Input | Result | Notes |
+| --- | --- | --- | --- | --- |
+| W1 | Each call-out gets its own status code, and the staff page gets it | Ava and Jade call out | PASS | Codes of 22 characters, different from each other. In the browser the success screen showed **Check on it →** |
+| W2 | The status page shows the right stage every step of the way | Ava: called out → asked → Jade YES → covered; Jade's call-out dismissed | PASS | new, message_approved (3 asked), yes_received, covered ("Jade is covering"), dismissed. Same in the browser |
+| W3 | Nobody qualifies: the GM sends a message and the worker sees it exactly | Finn, Mon Dec 7 7 AM-1 PM | PASS | Draft: "Hi Finn, I couldn't find anyone free to cover your Mon Dec 7, 7 AM to 1 PM shift, so you're still on the schedule. Can you make it? If not, let's talk. Thanks!" The GM's edited text showed on Finn's page exactly. Schedule unchanged |
+| W4 | After everyone asked says Can't, the GM can send the "no cover" message | Ava: Jade, Chloe, Ben all tap Can't | PASS | Not offered while anyone was still waiting, offered after the third Can't |
+| W5 | **Meant to break it:** "no cover" while someone could still cover | Covers exist; replies still waiting; a YES waiting; sent twice; empty text; a coworker replying after it was sent | PASS | All refused (409, empty text 400). In the browser, trying it while coworkers were waiting said "Some coworkers haven't answered yet..." |
+| W6 | **Meant to break it:** made-up codes, and codes used on the wrong page | Made-up and empty status codes; a reply code on the status page; a status code on the reply page | PASS | All 404. Made-up link in the browser: "This link isn't valid. Ask your GM for a new one." |
+| W7 | Before it's covered, the worker never sees who was asked | Ava's status at every stage | PASS | Only "Your GM asked 3 coworkers". No names, no message to coworkers. Jade's name appears only once covered |
+| W8 | The real `data/` files aren't touched by the checks | SHA-256 and file list | PASS | |
+| W9 | Every other check still passes | `check_engine.py`, `check_parser.py`, `check_gm.py`, `check_swap.py` | PASS | 6/6, 9/9, 9/9, 11/11 |
+
+Found while testing in the browser: when nobody qualified, the GM's warning still said "You'll need to find cover yourself," right above the new message to the worker. Changed it to "Let them know below, or find cover yourself." Call-outs saved before this change have no status code, so they have no status link. That's expected.
+
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
@@ -114,7 +132,8 @@ Found while testing in the browser: a demo run really changes `data/schedule.csv
 - Weekly hours are counted Monday to Sunday, using only shifts in `schedule.csv`.
 - The GM page (`/gm`) has no login. Anyone who can open the local server can see call-outs and approve them. Fine for a demo on a laptop, not for a real café.
 - Nothing is texted. The GM copies each coworker's link and sends it themselves. Anyone with a coworker's link can answer for them, just like a forwarded text.
-- Nobody is told automatically when a swap is approved: the worker who called out and the coworkers who weren't picked only see it if they open their link.
+- Nobody is told automatically when anything changes. The worker who called out sees it only by opening their status link, and coworkers only by opening theirs.
+- If the worker loses their status link, the GM has to copy it from the GM page and send it again. Nothing is texted.
 - Running the demo really changes `data/schedule.csv`. Reset it with `git checkout -- data/schedule.csv` before running `check_engine.py`.
 - The drafted message comes from a fixed template, not AI. It always lists the shift, position and covers in the same words.
 - The message reader uses plain rules, not AI. It understands days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". When it can't tell, it asks the worker to pick from their shifts.

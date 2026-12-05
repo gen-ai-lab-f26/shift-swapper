@@ -90,6 +90,8 @@ Each confirmed call-out is saved as a row in `data/callouts.csv` (with the worke
 
 **Then the coworkers reply.** **Approve message** gives each suggested coworker their own private link (nothing is texted: use **Copy link**, or **Open** to try it yourself). On their link they tap **YES** or **Can't**. The first YES shows up for the GM as one line with **Approve swap** and **Deny**. Approve checks every rule again and then changes that one shift in `data/schedule.csv`. Deny leaves the schedule alone and moves the next YES up.
 
+**The worker can follow along.** After calling out, the worker taps **Check on it** to open their own status link: "Your GM has it", then "Your GM asked 3 coworkers", "Someone said yes", and finally "Jade is covering". When nobody can cover (or everyone says Can't), the GM page drafts a message to the worker instead. The GM edits it and presses **Send to [name]**, and it shows on the worker's status link. The GM page also has **Copy [name]'s status link** in case the worker loses it.
+
 **Reset the demo.** Approving a swap really changes `data/schedule.csv`, and `check_engine.py` expects the original week. To start over:
 
 ```bash
@@ -112,6 +114,12 @@ python3 check_gm.py
 python3 check_swap.py
 ```
 
+**Check the worker's status link and the "no cover" message.** Runs 8 checks on a temporary copy of the data:
+
+```bash
+python3 check_status.py
+```
+
 **Check the message reader.** Runs 9 example messages through it, including one meant to break it:
 
 ```bash
@@ -127,12 +135,14 @@ python3 check_parser.py
 | `swap_engine.py` | `find_shift()` finds the exact shift or says "shift not found". `find_covers()` suggests up to 3 coworkers who aren't working then, are trained for the position, are available for the whole shift, and stay at or under max hours. It only reads the CSVs and never changes the schedule. |
 | `check_engine.py` | Checks that the rules above work |
 | `app.py` | Runs the staff call-out page and the GM page (standard-library web server, no installs) |
-| `gm.py` | The GM side: lists call-outs with suggested covers, drafts the message from a fixed template, and records Approve or Dismiss. Never sends anything or changes the schedule itself |
+| `gm.py` | The GM side: lists call-outs with suggested covers, drafts the message from a fixed template, records Approve or Dismiss, sends the "no cover" message, and gives the worker's status page its data. Never sends anything or changes the schedule itself |
 | `check_gm.py` | Checks the GM side, including "nobody qualifies" and "the manager already said yes" |
 | `swap.py` | Coworker reply links, YES/Can't answers, and the GM's Approve/Deny of a swap. The only code that ever writes to `data/schedule.csv`, and only when the GM approves |
 | `check_swap.py` | Checks the replies and swap approval on a copy of the schedule |
+| `check_status.py` | Checks the worker's status link and the GM's "no cover" message |
 | `parse_callout.py` | Reads a worker's own message (day, date, times) and finds which of their shifts it could mean. Plain rules, no AI yet |
 | `check_parser.py` | Checks the message reader on 9 example messages |
 | `web/staff.html` | The staff call-out page itself |
 | `web/gm.html` | The GM page itself |
 | `web/reply.html` | The page a coworker sees on their own link |
+| `web/status.html` | The page the worker who called out sees on their status link |

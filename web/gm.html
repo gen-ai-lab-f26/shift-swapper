@@ -61,6 +61,7 @@
   .badge.message_approved { background: var(--bg-2); color: var(--text); }
   .badge.yes_received { background: var(--brand); color: var(--ink-on-brand); }
   .badge.covered { background: var(--ok); color: #fff; }
+  .status-link { margin-top: 8px; text-align: right; }
 
   .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 16px; }
   .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
@@ -137,7 +138,7 @@
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
   const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
   const STATUS_LABEL = { new: "Needs you", message_approved: "Waiting for replies", yes_received: "Someone said YES",
-                         covered: "Covered", dismissed: "Dismissed" };
+                         covered: "Covered", no_cover: "No cover found", dismissed: "Dismissed" };
   const ANSWER_LABEL = { waiting: "Waiting", yes: "YES", no: "Can't", approved: "Approved", denied: "Denied" };
   const OPEN = ["message_approved", "yes_received"];
 
@@ -189,6 +190,25 @@
     shift.append(cal, txt);
     box.appendChild(shift);
 
+    // The worker's own status link, in case they lost it. Nothing is texted.
+    if (c.status_code) {
+      const url = `${location.origin}/status/${c.status_code}`;
+      const wrap = el("div", "status-link");
+      const copy = el("button", "link", `Copy ${displayName(c.worker)}'s status link`);
+      copy.type = "button";
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(url); copy.textContent = "Copied!"; }
+        catch (e) { window.prompt("Copy this link and send it to them:", url); }
+      });
+      const open = el("a", "link", "Open");
+      open.href = url;
+      open.target = "_blank";
+      open.rel = "noopener noreferrer";
+      open.setAttribute("aria-label", `Open ${displayName(c.worker)}'s status page`);
+      wrap.append(copy, open);
+      box.appendChild(wrap);
+    }
+
     // The worker's own words, shown as a quote. It's information for the GM, never an instruction.
     if (c.message) {
       box.appendChild(el("div", "label", `In ${displayName(c.worker)}'s words`));
@@ -222,6 +242,7 @@
     }
 
     const canApprove = c.covers.length > 0 && !!c.draft;
+    if (!canApprove && c.no_cover_draft) return noCoverForm(box, c, true);
     let draft = null;
     if (canApprove) {
       box.appendChild(el("div", "label", "Message to send them"));
@@ -265,11 +286,62 @@
     dismiss.addEventListener("click", () => act("/api/gm/dismiss", { id: c.id }));
   }
 
+  // Nobody can cover: the GM sends the worker a message, shown on their status link.
+  function noCoverForm(box, c, withDismiss) {
+    const first = displayName(c.worker).split(" ")[0];
+    box.appendChild(el("div", "label", `Message to ${first}`));
+    const text = el("textarea");
+    text.value = c.no_cover_draft;
+    text.maxLength = 1000;
+    text.setAttribute("aria-label", `Message to ${first}`);
+    box.appendChild(text);
+    box.appendChild(el("div", "hint", `It shows on ${first}'s status link. Nothing is texted, and the schedule doesn't change.`));
+
+    const actions = el("div", "actions");
+    const send = el("button", "btn primary", `Send to ${first}`);
+    send.type = "button";
+    actions.appendChild(send);
+    let dismiss = null;
+    if (withDismiss) {
+      dismiss = el("button", "btn secondary", "Dismiss");
+      dismiss.type = "button";
+      actions.appendChild(dismiss);
+    }
+    box.appendChild(actions);
+    const err = el("div", "error");
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    box.appendChild(err);
+    text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+
+    async function act(url, body) {
+      send.disabled = true;
+      if (dismiss) dismiss.disabled = true;
+      err.hidden = true;
+      try {
+        await post(url, body);
+        await load();
+      } catch (e) {
+        err.textContent = e.message;
+        err.hidden = false;
+        send.disabled = !text.value.trim();
+        if (dismiss) dismiss.disabled = false;
+      }
+    }
+    send.addEventListener("click", () => act("/api/gm/no-cover", { id: c.id, text: text.value }));
+    if (dismiss) dismiss.addEventListener("click", () => act("/api/gm/dismiss", { id: c.id }));
+  }
+
   // After the message is approved: each coworker's link and answer, then the YES to decide on.
   function renderFollowUp(box, c) {
     if (c.status === "dismissed") {
       box.appendChild(el("div", "hint", `Dismissed ${stamp(c.decided_at)}.`));
       return;
+    }
+    if (c.status === "no_cover") {
+      box.appendChild(el("div", "label", `Sent to ${displayName(c.worker)} ${stamp(c.note_sent_at)}`));
+      box.appendChild(el("div", "sent-text", c.worker_note));
+      if (!c.draft) return;  // nobody was ever asked
     }
     if (c.status === "covered") {
       box.appendChild(el("div", "covered-box",
@@ -305,7 +377,11 @@
       list.appendChild(li);
     }
     box.appendChild(list);
-    if (c.status === "message_approved") {
+    if (c.status === "message_approved" && c.no_cover_draft) {
+      box.appendChild(el("div", "label", "Heads up"));
+      box.appendChild(el("div", "problem", "Everyone you asked said they can't. Let the worker know."));
+      noCoverForm(box, c, false);
+    } else if (c.status === "message_approved") {
       box.appendChild(el("div", "hint", "Send each person their own link. Nothing is texted for you yet. Refresh to see new replies."));
     }
 
@@ -356,7 +432,7 @@
       $(id).replaceChildren(...(items.length ? items.map(card) : [el("div", "empty", emptyText)]));
     fill("pending", pick("yes_received", "new"), "Nothing needs you right now. 🎉");
     fill("waiting", pick("message_approved"), "No one to hear back from.");
-    fill("done", pick("covered", "dismissed"), "Nothing finished yet.");
+    fill("done", pick("covered", "no_cover", "dismissed"), "Nothing finished yet.");
   }
 
   $("refresh").addEventListener("click", load);

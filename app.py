@@ -3,7 +3,8 @@
 Run:  python3 app.py
 Then open http://localhost:8000 (staff) or http://localhost:8000/gm (GM) in a browser.
 Coworkers answer on their own link, http://localhost:8000/reply/<code>, which the GM
-page shows after the GM approves a drafted message.
+page shows after the GM approves a drafted message. The worker who called out follows
+their request on http://localhost:8000/status/<code>, shown after they call out.
 
 The worker picks their name and types their message in their own words, like
 "can't do sat 2-6". parse_callout.py finds which of their shifts that means, and
@@ -22,7 +23,9 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from gm import STATUS_NEW, GMError, add_callout, decide, gm_view, read_callouts
+from gm import (
+    STATUS_NEW, GMError, add_callout, decide, gm_view, read_callouts, send_no_cover, worker_view,
+)
 from parse_callout import understand
 from swap import answer, approve_swap, deny_swap, reply_view
 from swap_engine import ShiftNotFoundError, find_shift, load_schedule
@@ -31,8 +34,11 @@ PORT = 8000
 PAGE_FILE = Path(__file__).parent / "web" / "staff.html"
 GM_PAGE_FILE = Path(__file__).parent / "web" / "gm.html"
 REPLY_PAGE_FILE = Path(__file__).parent / "web" / "reply.html"
+STATUS_PAGE_FILE = Path(__file__).parent / "web" / "status.html"
 # Reply links: /reply/<code>, where code is the random token from swap.create_links().
 REPLY_PATH = re.compile(r"^/(api/)?reply/([A-Za-z0-9_-]{16,64})$")
+# Status links: /status/<code>, the worker's own view of their call-out.
+STATUS_PATH = re.compile(r"^/(api/)?status/([A-Za-z0-9_-]{16,64})$")
 MAX_MESSAGE_LENGTH = 500
 
 
@@ -75,7 +81,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         reply = REPLY_PATH.match(self.path)
-        if reply and not reply.group(1):
+        status = STATUS_PATH.match(self.path)
+        if status and not status.group(1):
+            self._send(200, STATUS_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        elif status:
+            self._run(lambda: {"status": worker_view(status.group(2))})
+        elif reply and not reply.group(1):
             self._send(200, REPLY_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
         elif reply:
             self._run(lambda: {"reply": reply_view(reply.group(2))})
@@ -102,6 +113,8 @@ class Handler(BaseHTTPRequestHandler):
         reply = REPLY_PATH.match(self.path)
         if reply and reply.group(1):
             self._reply(reply.group(2))
+        elif self.path == "/api/gm/no-cover":
+            self._gm_no_cover()
         elif self.path in ("/api/gm/swap/approve", "/api/gm/swap/deny"):
             self._gm_swap(self.path.rsplit("/", 1)[1])
         elif self.path == "/api/understand":
@@ -195,6 +208,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"ok": False, "error": "Missing call-out id."})
             return
         self._run(lambda: {"callout": (approve_swap if action == "approve" else deny_swap)(cid)})
+
+    def _gm_no_cover(self):
+        """The GM tells the worker no one can cover. Shows only on the worker's status link."""
+        try:
+            data = self._read_json()
+            cid = str(data["id"])
+        except (ValueError, KeyError, TypeError):
+            self._json(400, {"ok": False, "error": "Missing call-out id."})
+            return
+        self._run(lambda: {"callout": send_no_cover(cid, data.get("text"))})
 
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")

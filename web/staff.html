@@ -100,6 +100,7 @@
   .chip { font: inherit; font-size: .9rem; color: var(--brand); background: transparent; border: 2px solid var(--brand); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
   .chip:hover, .chip:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
   .chip:disabled { opacity: .5; cursor: default; background: transparent; color: var(--brand); }
+  a.chip { text-decoration: none; display: inline-block; }
 
   .done { text-align: center; }
   .done .big { font-size: 42px; line-height: 1; margin-bottom: 4px; animation: bounce .6s ease-out; }
@@ -365,8 +366,14 @@
     const done = el("div", "done");
     done.appendChild(el("div", "big", "🎉"));
     done.appendChild(el("p", null, "")).appendChild(el("b", null, "Sent to your GM!"));
-    done.appendChild(el("p", null, "They'll find someone to cover. You're still on the schedule until they confirm, so keep an eye on your phone."));
+    done.appendChild(el("p", null, "They'll look for someone to cover. You're still on the schedule until they confirm. Check your status link to see how it's going."));
     const more = el("div", "chips");
+    if (out.callout.status_code) {
+      // The worker's own status link. Nothing is texted, so they need to keep this.
+      const track = el("a", "chip", "Check on it →");
+      track.href = `/status/${out.callout.status_code}`;
+      more.appendChild(track);
+    }
     more.appendChild(chip("Call out of another shift", () => {
       lockButtons(done);
       botSays("Sure, which one?");

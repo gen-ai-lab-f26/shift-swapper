@@ -17,12 +17,17 @@ What this file never does:
   - The worker's own message is never copied into the draft and never changes a status.
     Only the GM pressing a button does.
 
+The worker who called out gets a private status link (status_code) to see where their
+request stands (worker_view). When no one can cover, the GM can send them a message
+(send_no_cover), which only appears on that status link.
+
 Each call-out is identified by worker + date + start + end. The staff page refuses a
 second call-out for the same shift, so that combination is unique.
 """
 
 import csv
 import os
+import secrets
 import threading
 from datetime import date as Date, datetime
 
@@ -32,11 +37,13 @@ CALLOUTS_FILE = DATA_DIR / "callouts.csv"
 CALLOUT_FIELDS = [
     "submitted_at", "worker", "date", "day", "start", "end", "position", "message", "status",
     "covers", "draft", "decided_at", "covered_by", "swap_decided_at",
+    "status_code", "worker_note", "note_sent_at",
 ]
 STATUS_NEW = "new"
 STATUS_APPROVED = "message_approved"
 STATUS_YES = "yes_received"      # a coworker said YES; the GM decides on the swap
 STATUS_COVERED = "covered"       # the GM approved the swap and the schedule was updated
+STATUS_NO_COVER = "no_cover"     # nobody could cover; the GM sent the worker a message
 STATUS_DISMISSED = "dismissed"
 MAX_DRAFT_LENGTH = 1000
 
@@ -77,7 +84,9 @@ def write_callouts(rows, path=CALLOUTS_FILE):
 
 
 def add_callout(row, path=CALLOUTS_FILE):
-    """Add one call-out (used by the staff page). Upgrades an old-format file on the way."""
+    """Add one call-out (used by the staff page). Upgrades an old-format file on the way.
+    Gives the call-out a private status code for the worker's status link (row is updated)."""
+    row.setdefault("status_code", secrets.token_urlsafe(16))
     with _lock:
         rows = read_callouts(path)
         rows.append(row)
@@ -126,6 +135,16 @@ def draft_message(shift, covers):
     )
 
 
+def draft_no_cover(row):
+    """The message to the worker when nobody can cover. Fixed template, no AI."""
+    day = Date.fromisoformat(row["date"])
+    return (
+        f"Hi {_first_name(row['worker'])}, I couldn't find anyone free to cover your "
+        f"{day:%a %b} {day.day}, {_time12(row['start'])} to {_time12(row['end'])} shift, "
+        "so you're still on the schedule. Can you make it? If not, let's talk. Thanks!"
+    )
+
+
 # ---------- What the GM page shows ----------
 
 def _covers_for(row, schedule):
@@ -142,6 +161,30 @@ def _yes_summary(row, reply):
     day = Date.fromisoformat(row["date"])
     return (f"{_first_name(reply['coworker'])} said YES to cover {_first_name(row['worker'])}'s "
             f"{day:%a %b} {day.day}, {_time12(row['start'])} to {_time12(row['end'])} ({row['position']}).")
+
+
+def _no_cover_reason(row, schedule, replies_path):
+    """'' if the GM may tell the worker nobody can cover, otherwise why not.
+
+    Allowed only when no one is left who could say yes: either no coworker qualified in
+    the first place, or every coworker who was asked said Can't or had their YES denied.
+    """
+    import swap
+    if row["status"] == STATUS_NEW:
+        _, covers, _ = _covers_for(row, schedule)
+        if covers:
+            return "Coworkers can cover this shift. Approve the message to ask them first."
+        return ""
+    if row["status"] == STATUS_APPROVED:
+        replies = swap.replies_for(callout_id(row), replies_path)
+        if any(r["answer"] == swap.WAITING for r in replies):
+            return "Some coworkers haven't answered yet. Wait for everyone before saying no one can cover."
+        if swap.pending_yes(callout_id(row), replies_path):
+            return "Someone said YES. Approve or deny the swap first."
+        return ""
+    if row["status"] == STATUS_YES:
+        return "Someone said YES. Approve or deny the swap first."
+    return f"This call-out is already closed ({row['status']})."
 
 
 def gm_view(path=CALLOUTS_FILE, schedule=None, replies_path=None):
@@ -162,8 +205,8 @@ def gm_view(path=CALLOUTS_FILE, schedule=None, replies_path=None):
             item["draft"] = draft_message(shift, covers) if shift else ""
             if shift and not covers:
                 item["problem"] = ("No coworker passes every rule for this shift (free at that "
-                                   "time, trained, available, under max hours). You'll need to "
-                                   "find cover yourself.")
+                                   "time, trained, available, under max hours). Let them know "
+                                   "below, or find cover yourself.")
         else:
             # Already decided: show who was suggested at the time, from the saved row.
             item["covers"] = [{"name": n, "reasons": []} for n in row["covers"].split(";") if n]
@@ -172,6 +215,9 @@ def gm_view(path=CALLOUTS_FILE, schedule=None, replies_path=None):
         pending = swap.pending_yes(item["id"], replies_path) if row["status"] == STATUS_YES else None
         item["pending_yes"] = ({"coworker": pending["coworker"], "summary": _yes_summary(row, pending)}
                                if pending else None)
+        open_for_no_cover = row["status"] in (STATUS_NEW, STATUS_APPROVED)
+        item["no_cover_draft"] = (draft_no_cover(row) if open_for_no_cover
+                                  and not _no_cover_reason(row, schedule, replies_path) else "")
         view.append(item)
     view.sort(key=lambda r: r["submitted_at"], reverse=True)
     return view
@@ -222,3 +268,56 @@ def decide(cid, action, draft=None, path=CALLOUTS_FILE, schedule=None, replies_p
         if action == "approve":
             swap.create_links(cid, [c["name"] for c in covers], replies_path)
         return row
+
+
+# ---------- Telling the worker nobody can cover ----------
+
+def send_no_cover(cid, text, path=CALLOUTS_FILE, schedule=None, replies_path=None):
+    """The GM tells the worker no one can cover. Saves the GM's exact text, which then shows
+    on the worker's status link. Nothing is texted and the schedule is not touched."""
+    import swap
+    replies_path = replies_path or swap.REPLIES_FILE
+    schedule = load_schedule() if schedule is None else schedule
+    with _lock:
+        rows = read_callouts(path)
+        row = next((r for r in rows if callout_id(r) == cid), None)
+        if row is None:
+            raise GMError("That call-out wasn't found. Reload the page.", status=404)
+        reason = _no_cover_reason(row, schedule, replies_path)
+        if reason:
+            raise GMError(reason, status=409)
+        text = str(text or "").strip()
+        if not text:
+            raise GMError("The message is empty. Write something before sending.")
+        if len(text) > MAX_DRAFT_LENGTH:
+            raise GMError(f"The message is too long (max {MAX_DRAFT_LENGTH} characters).")
+        row["status"] = STATUS_NO_COVER
+        row["worker_note"] = text
+        row["note_sent_at"] = datetime.now().isoformat(timespec="seconds")
+        write_callouts(rows, path)
+        return row
+
+
+# ---------- The worker's status link ----------
+
+def worker_view(code, path=CALLOUTS_FILE):
+    """What the worker's status page shows. Reads only.
+
+    On purpose, this never includes who was asked to cover, the message sent to them, or
+    their answers. Only a count, and the cover's name once the GM has approved the swap.
+    """
+    row = next((r for r in read_callouts(path) if code and r["status_code"] == code), None)
+    if row is None:
+        raise GMError("This link isn't valid. Ask your GM for a new one.", status=404)
+    asked = len([n for n in row["covers"].split(";") if n])
+    return {
+        "worker": row["worker"],
+        "shift": {k: row[k] for k in ("date", "day", "start", "end", "position")},
+        "message": row["message"],  # the worker's own words
+        "status": row["status"],
+        "submitted_at": row["submitted_at"],
+        "asked": asked if row["status"] in (STATUS_APPROVED, STATUS_YES, STATUS_COVERED) else 0,
+        "covered_by": row["covered_by"] if row["status"] == STATUS_COVERED else "",
+        "gm_note": row["worker_note"] if row["status"] == STATUS_NO_COVER else "",
+        "updated_at": row["note_sent_at"] or row["swap_decided_at"] or row["decided_at"] or row["submitted_at"],
+    }

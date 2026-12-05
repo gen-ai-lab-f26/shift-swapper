@@ -100,7 +100,7 @@ def _find_callout(cid, callouts):
 def _closed_reason(callout):
     if callout["status"] == gm.STATUS_COVERED:
         return "This shift is already covered. Thanks anyway!"
-    if callout["status"] == gm.STATUS_DISMISSED:
+    if callout["status"] in (gm.STATUS_DISMISSED, gm.STATUS_NO_COVER):
         return "Your GM closed this request, so there's nothing to answer."
     return ""
 
@@ -110,6 +110,8 @@ def _gm_closed_reason(callout):
         return f"Already done: {callout['covered_by']} is covering this shift."
     if callout["status"] == gm.STATUS_DISMISSED:
         return "This call-out was dismissed."
+    if callout["status"] == gm.STATUS_NO_COVER:
+        return "You already told the worker no one can cover this shift."
     return ""
 
 
