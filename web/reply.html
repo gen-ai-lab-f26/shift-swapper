@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Shift Swapper · Can you cover?</title>
+<style>
+  :root {
+    --bg: #fff4e6;
+    --bg-2: #ffe1c7;
+    --card: #ffffff;
+    --text: #2b1d14;
+    --muted: #8a6f5e;
+    --brand: #e8572a;
+    --brand-2: #f59e0b;
+    --ink-on-brand: #ffffff;
+    --line: #f1d9c4;
+    --ok: #1f9d6b;
+    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
+      --brand: #ff7a4d; --brand-2: #fbbf24; --line: #4a382c; --ok: #3ccf96;
+      --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
+                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    color: var(--text);
+    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .logo {
+    flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
+    transform: rotate(-6deg);
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+  .panel h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .panel > p { margin: 0 0 6px; color: var(--muted); }
+
+  .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 16px; }
+  .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
+  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 0; text-transform: uppercase; }
+  .cal b { display: block; font-size: 1.2rem; padding: 2px 0 4px; }
+  .shift .when { font-weight: 700; }
+  .shift .role { color: var(--muted); font-size: .9rem; }
+
+  .label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 6px; }
+  .gm-msg { white-space: pre-wrap; background: var(--bg); border-radius: 16px; border-bottom-left-radius: 6px; padding: 10px 14px; word-wrap: break-word; }
+
+  .actions { display: grid; gap: 10px; margin-top: 18px; }
+  .btn { font: inherit; font-weight: 700; font-size: 1.05rem; border-radius: 999px; padding: 14px 18px; cursor: pointer; border: 2px solid transparent; }
+  .btn.yes { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); }
+  .btn.no { color: var(--muted); background: transparent; border-color: var(--line); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .error { color: #c2410c; font-weight: 600; margin-top: 12px; }
+
+  .done { text-align: center; }
+  .done .big { font-size: 42px; line-height: 1; margin-bottom: 6px; animation: bounce .6s ease-out; }
+  @keyframes bounce { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">☕</div>
+    <div>
+      <h1>Shift Swapper</h1>
+      <p>Your GM is looking for cover.</p>
+    </div>
+  </header>
+
+  <section id="box" class="panel" aria-live="polite">
+    <p>Loading…</p>
+  </section>
+
+  <p class="note">Demo with made-up (synthetic) staff. This link is just for you. Nothing changes on the schedule until your GM approves it.</p>
+</main>
+
+<script>
+  const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+  const code = location.pathname.split("/").pop();
+  const box = document.getElementById("box");
+
+  const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function time12(hhmm) {
+    let [h, m] = hhmm.split(":").map(Number);
+    return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
+  }
+  const monthDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+  function shiftCard(s) {
+    const card = el("div", "shift");
+    const cal = el("div", "cal");
+    cal.append(el("i", null, s.day), el("b", null, String(Number(s.date.slice(8)))));
+    const txt = el("div");
+    txt.append(el("div", "when", `${time12(s.start)} to ${time12(s.end)}`),
+               el("div", "role", `${DAYS[s.day] || s.day}, ${monthDay(s.date)} · ${s.position}`));
+    card.append(cal, txt);
+    return card;
+  }
+
+  function done(emoji, title, text, shift) {
+    const d = el("div", "done");
+    d.append(el("div", "big", emoji), el("h2", null, title), el("p", null, text));
+    box.replaceChildren(d);
+    if (shift) box.appendChild(shiftCard(shift));
+  }
+
+  // Which screen to show, from what the server says about this link.
+  function render(r) {
+    const first = displayName(r.coworker).split(" ")[0];
+    if (r.covered_by_you) return done("🎉", "You're on!", "Your GM approved it. This shift is yours now.", r.shift);
+    if (r.closed) return done("👍", "All set", r.closed, r.shift);
+    if (r.answer === "yes" && r.gm_decision === "denied")
+      return done("🙏", "Thanks anyway", "Your GM went another way this time. You're not on this shift.", r.shift);
+    if (r.answer === "yes")
+      return done("🙌", `Thanks, ${first}!`, "Your GM will confirm before the schedule changes. You're not on it until then.", r.shift);
+    if (r.answer === "no") return done("👌", "No problem", "Thanks for letting your GM know.", r.shift);
+
+    box.replaceChildren(
+      el("h2", null, `Hi ${first}! Can you cover this shift?`),
+      el("p", null, `${displayName(r.for_worker)} can't make it.`),
+      shiftCard(r.shift),
+    );
+    if (r.message) box.append(el("div", "label", "From your GM"), el("div", "gm-msg", r.message));
+
+    const actions = el("div", "actions");
+    const yes = el("button", "btn yes", "YES, I can cover it");
+    const no = el("button", "btn no", "Can't this time");
+    yes.type = no.type = "button";
+    actions.append(yes, no);
+    const err = el("div", "error");
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    box.append(actions, err);
+
+    async function send(choice) {
+      yes.disabled = no.disabled = true;
+      err.hidden = true;
+      try {
+        const res = await fetch(`/api/reply/${code}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answer: choice }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong. Try again.");
+        load();
+      } catch (e) {
+        err.textContent = e.message;
+        err.hidden = false;
+        yes.disabled = no.disabled = false;
+      }
+    }
+    yes.addEventListener("click", () => send("yes"));
+    no.addEventListener("click", () => send("no"));
+  }
+
+  async function load() {
+    try {
+      const res = await fetch(`/api/reply/${code}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) return done("🤔", "Hmm", data.error || "This link isn't valid. Ask your GM for a new one.");
+      render(data.reply);
+    } catch (e) {
+      done("📡", "Can't connect", "Couldn't reach the server. Try again in a moment.");
+    }
+  }
+  load();
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 """Checks for gm.py (the GM page's logic). Prints PASS or FAIL for each check.
 
 Run: python3 check_gm.py
-Reads the SYNTHETIC schedule in data/. Every call-out is written to a temporary
-callouts.csv, so the real data/callouts.csv is never touched.
+Reads the SYNTHETIC schedule in data/. Call-outs and reply links are written to a
+temporary folder, so the real data/callouts.csv and data/replies.csv are never touched.
 """
 
 import csv
@@ -37,13 +37,14 @@ def callout_row(worker, date, start, end, message):
 
 
 def item(path, cid):
-    return next(c for c in gm_view(path) if c["id"] == cid)
+    return next(c for c in gm_view(path, replies_path=path.parent / "replies.csv") if c["id"] == cid)
 
 
 def main():
     schedule_hash_before = hashlib.sha256(SCHEDULE_FILE.read_bytes()).hexdigest()
     tmp = Path(tempfile.mkdtemp())
     path = tmp / "callouts.csv"
+    replies = tmp / "replies.csv"
 
     # The request from INTENT.md: Ava can't work Sat 2-6 (barista).
     ava = callout_row("Ava (synthetic)", "2026-12-12", "14:00", "18:00", "so sorry, can't do sat 2-6")
@@ -67,7 +68,7 @@ def main():
 
     # G3. Approve saves the GM's edited text exactly and only changes the status
     edited = "Hi all! Can anyone grab Ava's Sat 2-6 barista shift?\nReply YES. — GM"
-    row = decide(ava_id, "approve", edited, path)
+    row = decide(ava_id, "approve", edited, path, replies_path=replies)
     saved = next(r for r in read_callouts(path) if callout_id(r) == ava_id)
     ok = (saved["status"] == STATUS_APPROVED and saved["draft"] == edited
           and saved["covers"].split(";") == expected and saved["decided_at"] and row == saved)
@@ -78,7 +79,7 @@ def main():
     errors = []
     for cid, label in ((ava_id, "twice"), ("Nobody|2026-12-12|14:00|18:00", "unknown")):
         try:
-            decide(cid, "approve", "hello", path)
+            decide(cid, "approve", "hello", path, replies_path=replies)
             errors.append(f"{label}: allowed")
         except GMError as e:
             errors.append(f"{label}: refused ({e.status})")
@@ -92,7 +93,7 @@ def main():
     finn_id = callout_id(finn)
     shown = item(path, finn_id)
     try:
-        decide(finn_id, "approve", "Anyone?", path)
+        decide(finn_id, "approve", "Anyone?", path, replies_path=replies)
         refused = False
     except GMError:
         refused = True
@@ -124,11 +125,11 @@ def main():
     gone_id = callout_id(gone)
     shown = item(path, gone_id)
     try:
-        decide(gone_id, "approve", "hi", path)
+        decide(gone_id, "approve", "hi", path, replies_path=replies)
         refused = False
     except GMError:
         refused = True
-    decide(gone_id, "dismiss", path=path)
+    decide(gone_id, "dismiss", path=path, replies_path=replies)
     status = next(r for r in read_callouts(path) if callout_id(r) == gone_id)["status"]
     ok = "isn't on the schedule" in shown["problem"] and refused and status == STATUS_DISMISSED
     report("G8", "Shift no longer on the schedule: warned, can't approve, can dismiss", ok,

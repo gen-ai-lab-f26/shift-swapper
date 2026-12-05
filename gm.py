@@ -10,9 +10,10 @@ What this file does:
   decide(id, "dismiss")     -> records that the GM dismissed the call-out
 
 What this file never does:
-  - It never sends a message to anyone. "Approved" only records the GM's decision.
-  - It never changes data/schedule.csv. That needs a coworker's YES and the GM's approval
-    of the swap, which come in a later step.
+  - It never sends a message to anyone. "Approved" only records the GM's decision and
+    makes one private reply link per cover (swap.py), which the GM shares by hand.
+  - It never changes data/schedule.csv. Only swap.approve_swap() does, after a coworker's
+    YES and the GM's approval of the swap.
   - The worker's own message is never copied into the draft and never changes a status.
     Only the GM pressing a button does.
 
@@ -30,15 +31,18 @@ from swap_engine import DATA_DIR, ShiftNotFoundError, find_covers, find_shift, l
 CALLOUTS_FILE = DATA_DIR / "callouts.csv"
 CALLOUT_FIELDS = [
     "submitted_at", "worker", "date", "day", "start", "end", "position", "message", "status",
-    "covers", "draft", "decided_at",
+    "covers", "draft", "decided_at", "covered_by", "swap_decided_at",
 ]
 STATUS_NEW = "new"
 STATUS_APPROVED = "message_approved"
+STATUS_YES = "yes_received"      # a coworker said YES; the GM decides on the swap
+STATUS_COVERED = "covered"       # the GM approved the swap and the schedule was updated
 STATUS_DISMISSED = "dismissed"
 MAX_DRAFT_LENGTH = 1000
 
-# One lock for every read-change-write of callouts.csv (the web server runs requests in threads).
-_lock = threading.Lock()
+# One lock for every read-change-write of callouts.csv, replies.csv and schedule.csv (the web
+# server runs requests in threads). Re-entrant, because decide() calls swap.create_links().
+_lock = threading.RLock()
 
 
 class GMError(Exception):
@@ -134,8 +138,16 @@ def _covers_for(row, schedule):
     return shift, find_covers(shift, schedule=schedule), ""
 
 
-def gm_view(path=CALLOUTS_FILE, schedule=None):
+def _yes_summary(row, reply):
+    day = Date.fromisoformat(row["date"])
+    return (f"{_first_name(reply['coworker'])} said YES to cover {_first_name(row['worker'])}'s "
+            f"{day:%a %b} {day.day}, {_time12(row['start'])} to {_time12(row['end'])} ({row['position']}).")
+
+
+def gm_view(path=CALLOUTS_FILE, schedule=None, replies_path=None):
     """Every call-out, newest first. Reads only: nothing is changed by looking."""
+    import swap  # here, not at the top: swap.py imports this file
+    replies_path = replies_path or swap.REPLIES_FILE
     schedule = load_schedule() if schedule is None else schedule
     view = []
     for row in read_callouts(path):
@@ -155,6 +167,11 @@ def gm_view(path=CALLOUTS_FILE, schedule=None):
         else:
             # Already decided: show who was suggested at the time, from the saved row.
             item["covers"] = [{"name": n, "reasons": []} for n in row["covers"].split(";") if n]
+        item["replies"] = [{k: r[k] for k in ("code", "coworker", "answer", "gm_decision")}
+                           for r in swap.replies_for(item["id"], replies_path)]
+        pending = swap.pending_yes(item["id"], replies_path) if row["status"] == STATUS_YES else None
+        item["pending_yes"] = ({"coworker": pending["coworker"], "summary": _yes_summary(row, pending)}
+                               if pending else None)
         view.append(item)
     view.sort(key=lambda r: r["submitted_at"], reverse=True)
     return view
@@ -162,14 +179,17 @@ def gm_view(path=CALLOUTS_FILE, schedule=None):
 
 # ---------- The GM's decision ----------
 
-def decide(cid, action, draft=None, path=CALLOUTS_FILE, schedule=None):
+def decide(cid, action, draft=None, path=CALLOUTS_FILE, schedule=None, replies_path=None):
     """Record the GM's decision on one call-out. Returns the updated row.
 
     action "approve": needs a non-empty draft and at least one cover (worked out again
     here from the schedule, not taken from the page). Status becomes "message_approved".
     action "dismiss": status becomes "dismissed".
     Raises GMError if the call-out doesn't exist or was already decided.
+    Approving also makes one private reply link per cover (swap.create_links).
     """
+    import swap  # here, not at the top: swap.py imports this file
+    replies_path = replies_path or swap.REPLIES_FILE
     if action not in ("approve", "dismiss"):
         raise GMError(f"Unknown action: {action!r}")
     schedule = load_schedule() if schedule is None else schedule
@@ -199,4 +219,6 @@ def decide(cid, action, draft=None, path=CALLOUTS_FILE, schedule=None):
 
         row["decided_at"] = datetime.now().isoformat(timespec="seconds")
         write_callouts(rows, path)
+        if action == "approve":
+            swap.create_links(cid, [c["name"] for c in covers], replies_path)
         return row

@@ -2,6 +2,8 @@
 
 Run:  python3 app.py
 Then open http://localhost:8000 (staff) or http://localhost:8000/gm (GM) in a browser.
+Coworkers answer on their own link, http://localhost:8000/reply/<code>, which the GM
+page shows after the GM approves a drafted message.
 
 The worker picks their name and types their message in their own words, like
 "can't do sat 2-6". parse_callout.py finds which of their shifts that means, and
@@ -10,21 +12,27 @@ the worker confirms it before anything is saved. Nothing is ever guessed silentl
 Python standard library only (no installs, Python 3.9+). It READS data/schedule.csv through
 swap_engine.py and never changes it. Each call-out is added as one row to
 data/callouts.csv. The GM page (gm.py) shows each call-out with suggested covers and a
-drafted message. Approving only records the GM's decision. Nothing is sent to anyone.
+drafted message. Nothing is sent to anyone: the GM shares each coworker's link by hand.
+data/schedule.csv only changes when the GM approves a swap after a coworker's YES (swap.py).
 """
 
 import json
+import re
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from gm import STATUS_NEW, GMError, add_callout, decide, gm_view, read_callouts
 from parse_callout import understand
+from swap import answer, approve_swap, deny_swap, reply_view
 from swap_engine import ShiftNotFoundError, find_shift, load_schedule
 
 PORT = 8000
 PAGE_FILE = Path(__file__).parent / "web" / "staff.html"
 GM_PAGE_FILE = Path(__file__).parent / "web" / "gm.html"
+REPLY_PAGE_FILE = Path(__file__).parent / "web" / "reply.html"
+# Reply links: /reply/<code>, where code is the random token from swap.create_links().
+REPLY_PATH = re.compile(r"^/(api/)?reply/([A-Za-z0-9_-]{16,64})$")
 MAX_MESSAGE_LENGTH = 500
 
 
@@ -66,7 +74,12 @@ class Handler(BaseHTTPRequestHandler):
         self._send(status, json.dumps(obj), "application/json; charset=utf-8")
 
     def do_GET(self):
-        if self.path in ("/", "/staff"):
+        reply = REPLY_PATH.match(self.path)
+        if reply and not reply.group(1):
+            self._send(200, REPLY_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        elif reply:
+            self._run(lambda: {"reply": reply_view(reply.group(2))})
+        elif self.path in ("/", "/staff"):
             self._send(200, PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
         elif self.path == "/api/shifts":
             # Every shift on the schedule, so the page can list each worker's own shifts.
@@ -86,7 +99,12 @@ class Handler(BaseHTTPRequestHandler):
         return data
 
     def do_POST(self):
-        if self.path == "/api/understand":
+        reply = REPLY_PATH.match(self.path)
+        if reply and reply.group(1):
+            self._reply(reply.group(2))
+        elif self.path in ("/api/gm/swap/approve", "/api/gm/swap/deny"):
+            self._gm_swap(self.path.rsplit("/", 1)[1])
+        elif self.path == "/api/understand":
             self._understand()
         elif self.path == "/api/callout":
             self._callout()
@@ -148,6 +166,35 @@ class Handler(BaseHTTPRequestHandler):
             self._json(e.status, {"ok": False, "error": str(e)})
             return
         self._json(200, {"ok": True, "callout": row})
+
+    def _run(self, action):
+        """Run a GM or swap action and answer with JSON. Its errors carry their own HTTP status."""
+        try:
+            result = action()
+        except GMError as e:
+            self._json(e.status, {"ok": False, "error": str(e)})
+            return
+        self._json(200, {"ok": True, **result})
+
+    def _reply(self, code):
+        """A coworker taps YES or Can't on their own link. Buttons only, no free text."""
+        try:
+            choice = self._read_json().get("answer")
+        except (ValueError, TypeError):
+            choice = None
+        if choice not in ("yes", "no"):
+            self._json(400, {"ok": False, "error": "Tap YES or Can't."})
+            return
+        self._run(lambda: {"reply": answer(code, choice == "yes")})
+
+    def _gm_swap(self, action):
+        """The GM approves or denies the first YES. Only approve changes schedule.csv."""
+        try:
+            cid = str(self._read_json()["id"])
+        except (ValueError, KeyError, TypeError):
+            self._json(400, {"ok": False, "error": "Missing call-out id."})
+            return
+        self._run(lambda: {"callout": (approve_swap if action == "approve" else deny_swap)(cid)})
 
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")

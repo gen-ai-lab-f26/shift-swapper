@@ -68,6 +68,26 @@ Run on 2026-12-05 on Python 3.14 with `python3 check_gm.py`, which writes call-o
 
 Found while testing in the browser: each cover's reasons showed up as boxed cards instead of a plain list, because one style matched the inner list too. Fixed the style and checked it again in the browser.
 
+### Coworker reply and swap approval checks (synthetic data)
+
+Run on 2026-12-05 on Python 3.14 with `python3 check_swap.py`, which works on copies of `schedule.csv` and `staff.csv` in a temporary folder. Then run by hand in a browser: Ava calls out of Sat 2-6, the GM approves the message, Jade's link is opened at phone width and she taps YES, the GM approves the swap. Nothing is texted: the GM shares each link by hand.
+
+| # | Check | Input | Result | Notes |
+| --- | --- | --- | --- | --- |
+| R1 | Approving the message makes one unique link per cover, and no one else | Ava's call-out, Sat Dec 12 2-6 PM | PASS | Links for Jade, Chloe and Ben, random codes of 22 characters. Ava gets none |
+| R2 | A YES is recorded and the GM sees a one-line summary | Jade taps YES | PASS | "Jade said YES to cover Ava's Sat Dec 12, 2 PM to 6 PM (barista)." with Approve swap / Deny |
+| R3 | A YES on its own doesn't change the schedule | Same | PASS | Schedule copy byte-identical |
+| R4 | Approve swap changes exactly one row | GM approves | PASS | Only `...Ava (synthetic),barista` became `...Chloe (synthetic),barista` (Chloe, after Jade was denied in R6). The "# SYNTHETIC DATA" line and every other row are unchanged. In the browser run (Jade approved), `git diff data/schedule.csv` showed the same one-line change |
+| R5 | The cover no longer qualifies when the GM approves | Jade said YES, then picked up a clashing Sat 2-6 register shift | PASS | Refused: "Jade (synthetic) can't take this shift any more: already working 14:00-18:00 (register) that day. Nothing was changed." |
+| R6 | Deny leaves the schedule alone and moves the next YES up | GM denies Jade, Chloe had also said YES | PASS | Schedule unchanged, GM now sees Chloe's YES |
+| R7 | **Meant to break it:** made-up link, and a YES after the shift is covered | `/reply/notARealCode...`; Ben after it's covered | PASS | Made-up link: "This link isn't valid" (404). Ben: "This shift is already covered. Thanks anyway!" (409). Same in the browser |
+| R8 | **Meant to break it:** a second YES, a changed answer, and Approve pressed twice | Chloe YES after Jade; Jade tries to change to Can't; second Approve | PASS | GM still sees Jade first; "You already answered (YES)"; second Approve refused, only one schedule change |
+| R9 | A "Can't" is recorded; after the only YES is denied it waits again | Ben taps Can't, Jade's YES denied | PASS | Status back to "Waiting for replies" |
+| R10 | The real `data/` files aren't touched by the checks | SHA-256 of schedule.csv and staff.csv, list of files | PASS | |
+| R11 | Every other check still passes | `check_engine.py`, `check_parser.py`, `check_gm.py` | PASS | 6/6, 9/9, 9/9 (after resetting the schedule, see below) |
+
+Found while testing in the browser: a demo run really changes `data/schedule.csv`, so afterwards `check_engine.py` crashed ("Shift not found" for Ava's Sat 2-6 shift, because Jade has it now). That's the demo working, not a bug in the engine, but the checks need the original synthetic week. Reset with `git checkout -- data/schedule.csv`, then all checks passed again. Added this to the README.
+
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
@@ -93,6 +113,8 @@ Found while testing in the browser: each cover's reasons showed up as boxed card
 - Shifts that go past midnight aren't supported.
 - Weekly hours are counted Monday to Sunday, using only shifts in `schedule.csv`.
 - The GM page (`/gm`) has no login. Anyone who can open the local server can see call-outs and approve them. Fine for a demo on a laptop, not for a real café.
-- "Approve message" only records the GM's OK in `data/callouts.csv`. It doesn't text anyone yet, coworkers can't reply YES yet, and the schedule is never updated.
+- Nothing is texted. The GM copies each coworker's link and sends it themselves. Anyone with a coworker's link can answer for them, just like a forwarded text.
+- Nobody is told automatically when a swap is approved: the worker who called out and the coworkers who weren't picked only see it if they open their link.
+- Running the demo really changes `data/schedule.csv`. Reset it with `git checkout -- data/schedule.csv` before running `check_engine.py`.
 - The drafted message comes from a fixed template, not AI. It always lists the shift, position and covers in the same words.
 - The message reader uses plain rules, not AI. It understands days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". When it can't tell, it asks the worker to pick from their shifts.

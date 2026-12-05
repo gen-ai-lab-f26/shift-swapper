@@ -58,7 +58,9 @@
   .top small { color: var(--muted); }
   .badge { margin-left: auto; flex: none; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--bg); color: var(--muted); }
   .badge.new { background: var(--brand); color: var(--ink-on-brand); }
-  .badge.message_approved { background: var(--ok); color: #fff; }
+  .badge.message_approved { background: var(--bg-2); color: var(--text); }
+  .badge.yes_received { background: var(--brand); color: var(--ink-on-brand); }
+  .badge.covered { background: var(--ok); color: #fff; }
 
   .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 16px; }
   .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
@@ -91,6 +93,18 @@
   .error { color: #c2410c; font-weight: 600; margin-top: 10px; }
   .sent-text { white-space: pre-wrap; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
 
+  .replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .replies > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; }
+  .replies > li > .avatar { width: 30px; height: 30px; font-size: .8rem; }
+  .replies .name { font-weight: 700; margin-right: auto; }
+  .answer { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--bg); color: var(--muted); }
+  .answer.yes, .answer.approved { background: var(--ok); color: #fff; }
+  .answer.no, .answer.denied { text-decoration: line-through; }
+  .link { font: inherit; font-size: .82rem; font-weight: 600; color: var(--brand); background: none; border: 0; padding: 2px 4px; cursor: pointer; text-decoration: underline; }
+  .yes-box { margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--bg); border: 2px solid var(--brand); }
+  .yes-box b { display: block; font-size: 1.05rem; }
+  .covered-box { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--bg); border: 2px solid var(--ok); font-weight: 600; }
+
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
   [hidden] { display: none !important; }
 </style>
@@ -109,17 +123,23 @@
   <h2 class="section">Needs you</h2>
   <div id="pending" aria-live="polite"></div>
 
+  <h2 class="section">Waiting for replies</h2>
+  <div id="waiting"></div>
+
   <h2 class="section">Done</h2>
   <div id="done"></div>
 
-  <p class="note">Demo with made-up (synthetic) staff. Approving a message records your OK. It doesn't text anyone yet, and the schedule never changes from this page.</p>
+  <p class="note">Demo with made-up (synthetic) staff. Nothing is texted: share each coworker's link yourself. The schedule only changes when you approve a swap.</p>
 </main>
 
 <script>
   const $ = (id) => document.getElementById(id);
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
   const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
-  const STATUS_LABEL = { new: "Needs you", message_approved: "Message approved", dismissed: "Dismissed" };
+  const STATUS_LABEL = { new: "Needs you", message_approved: "Waiting for replies", yes_received: "Someone said YES",
+                         covered: "Covered", dismissed: "Dismissed" };
+  const ANSWER_LABEL = { waiting: "Waiting", yes: "YES", no: "Can't", approved: "Approved", denied: "Denied" };
+  const OPEN = ["message_approved", "yes_received"];
 
   // ---------- small helpers (same look as the staff page) ----------
   const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
@@ -176,7 +196,7 @@
     }
 
     if (c.status === "new") renderPending(box, c);
-    else renderDone(box, c);
+    else renderFollowUp(box, c);
     return box;
   }
 
@@ -245,14 +265,80 @@
     dismiss.addEventListener("click", () => act("/api/gm/dismiss", { id: c.id }));
   }
 
-  function renderDone(box, c) {
-    const names = c.covers.map((p) => displayName(p.name));
-    if (c.status === "message_approved") {
-      box.appendChild(el("div", "label", `Approved ${stamp(c.decided_at)} · to ${names.join(", ")}`));
-      box.appendChild(el("div", "sent-text", c.draft));
-      box.appendChild(el("div", "hint", "Recorded only. Texting coworkers and their YES replies come next."));
-    } else {
+  // After the message is approved: each coworker's link and answer, then the YES to decide on.
+  function renderFollowUp(box, c) {
+    if (c.status === "dismissed") {
       box.appendChild(el("div", "hint", `Dismissed ${stamp(c.decided_at)}.`));
+      return;
+    }
+    if (c.status === "covered") {
+      box.appendChild(el("div", "covered-box",
+        `✅ Covered by ${displayName(c.covered_by)}. Schedule updated ${stamp(c.swap_decided_at)}.`));
+    }
+
+    box.appendChild(el("div", "label", `Message you approved ${stamp(c.decided_at)}`));
+    box.appendChild(el("div", "sent-text", c.draft));
+
+    box.appendChild(el("div", "label", "Replies"));
+    const list = el("ul", "replies");
+    for (const r of c.replies) {
+      const li = el("li");
+      const shown = r.gm_decision || r.answer;
+      li.append(avatar(r.coworker), el("span", "name", displayName(r.coworker)),
+                el("span", "answer " + shown, ANSWER_LABEL[shown] || shown));
+      if (OPEN.includes(c.status) && r.answer === "waiting") {
+        const url = `${location.origin}/reply/${r.code}`;
+        const copy = el("button", "link", "Copy link");
+        copy.type = "button";
+        copy.setAttribute("aria-label", `Copy ${displayName(r.coworker)}'s reply link`);
+        copy.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(url); copy.textContent = "Copied!"; }
+          catch (e) { window.prompt("Copy this link and send it to them:", url); }
+        });
+        const open = el("a", "link", "Open");
+        open.href = url;
+        open.target = "_blank";
+        open.rel = "noopener noreferrer";
+        open.setAttribute("aria-label", `Open ${displayName(r.coworker)}'s reply page`);
+        li.append(copy, open);
+      }
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+    if (c.status === "message_approved") {
+      box.appendChild(el("div", "hint", "Send each person their own link. Nothing is texted for you yet. Refresh to see new replies."));
+    }
+
+    if (c.status === "yes_received" && c.pending_yes) {
+      const yesBox = el("div", "yes-box");
+      yesBox.append(el("b", null, c.pending_yes.summary),
+                    el("div", "hint", "Approve puts them on the schedule in place of " +
+                      `${displayName(c.worker)}. Every rule is checked again first.`));
+      const actions = el("div", "actions");
+      const approve = el("button", "btn primary", "Approve swap");
+      const deny = el("button", "btn secondary", "Deny");
+      approve.type = deny.type = "button";
+      actions.append(approve, deny);
+      const err = el("div", "error");
+      err.hidden = true;
+      err.setAttribute("role", "alert");
+      yesBox.append(actions, err);
+      box.appendChild(yesBox);
+
+      async function act(url) {
+        approve.disabled = deny.disabled = true;
+        err.hidden = true;
+        try {
+          await post(url, { id: c.id });
+          await load();
+        } catch (e) {
+          err.textContent = e.message;
+          err.hidden = false;
+          approve.disabled = deny.disabled = false;
+        }
+      }
+      approve.addEventListener("click", () => act("/api/gm/swap/approve"));
+      deny.addEventListener("click", () => act("/api/gm/swap/deny"));
     }
   }
 
@@ -265,10 +351,12 @@
       $("pending").replaceChildren(el("div", "empty", "Couldn't load call-outs. Is the server running?"));
       return;
     }
-    const pending = data.callouts.filter((c) => c.status === "new");
-    const done = data.callouts.filter((c) => c.status !== "new");
-    $("pending").replaceChildren(...(pending.length ? pending.map(card) : [el("div", "empty", "No call-outs right now. 🎉")]));
-    $("done").replaceChildren(...(done.length ? done.map(card) : [el("div", "empty", "Nothing decided yet.")]));
+    const pick = (...statuses) => data.callouts.filter((c) => statuses.includes(c.status));
+    const fill = (id, items, emptyText) =>
+      $(id).replaceChildren(...(items.length ? items.map(card) : [el("div", "empty", emptyText)]));
+    fill("pending", pick("yes_received", "new"), "Nothing needs you right now. 🎉");
+    fill("waiting", pick("message_approved"), "No one to hear back from.");
+    fill("done", pick("covered", "dismissed"), "Nothing finished yet.");
   }
 
   $("refresh").addEventListener("click", load);

@@ -28,3 +28,8 @@ build/
 out/
 .DS_Store
 *.log
+
+# Call-outs and replies hold workers' own messages: keep them off GitHub
+data/callouts.csv
+data/replies.csv
+data/*.csv.tmp
