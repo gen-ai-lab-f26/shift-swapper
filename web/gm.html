@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shift Swapper · GM</title>
+<style>
+  :root {
+    --bg: #fff4e6;
+    --bg-2: #ffe1c7;
+    --card: #ffffff;
+    --text: #2b1d14;
+    --muted: #8a6f5e;
+    --brand: #e8572a;
+    --brand-2: #f59e0b;
+    --ink-on-brand: #ffffff;
+    --line: #f1d9c4;
+    --ok: #1f9d6b;
+    --warn: #b45309;
+    --warn-bg: #fff7e0;
+    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
+      --brand: #ff7a4d; --brand-2: #fbbf24; --line: #4a382c; --ok: #3ccf96;
+      --warn: #fbbf24; --warn-bg: #3a2a14; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
+                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    color: var(--text);
+    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .logo {
+    flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
+    transform: rotate(-6deg);
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .refresh { margin-left: auto; font: inherit; font-size: .9rem; color: var(--brand); background: var(--card); border: 2px solid var(--brand); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .refresh:hover, .refresh:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
+
+  h2.section { font-size: 1rem; margin: 26px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 18px; padding: 18px; color: var(--muted); text-align: center; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .top { display: flex; align-items: center; gap: 12px; }
+  .avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .top b { display: block; }
+  .top small { color: var(--muted); }
+  .badge { margin-left: auto; flex: none; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--bg); color: var(--muted); }
+  .badge.new { background: var(--brand); color: var(--ink-on-brand); }
+  .badge.message_approved { background: var(--ok); color: #fff; }
+
+  .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 16px; }
+  .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
+  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 0; text-transform: uppercase; }
+  .cal b { display: block; font-size: 1.2rem; padding: 2px 0 4px; }
+  .shift .when { font-weight: 700; }
+  .shift .role { color: var(--muted); font-size: .9rem; }
+
+  .label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 6px; }
+  blockquote { margin: 0; padding: 8px 12px; border-left: 4px solid var(--line); color: var(--text); font-style: italic; word-wrap: break-word; }
+
+  .covers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .covers > li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; }
+  .covers > li > .avatar { width: 32px; height: 32px; font-size: .85rem; }
+  .covers ul { margin: 2px 0 0; padding-left: 18px; color: var(--muted); font-size: .88rem; }
+  .problem { background: var(--warn-bg); color: var(--warn); border-radius: 14px; padding: 10px 12px; font-weight: 600; }
+
+  textarea {
+    width: 100%; font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 16px;
+    padding: 10px 12px; min-height: 110px; resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--brand); }
+  .hint { color: var(--muted); font-size: .82rem; margin-top: 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn { font: inherit; font-weight: 700; border-radius: 999px; padding: 10px 18px; cursor: pointer; border: 2px solid transparent; }
+  .btn.primary { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); }
+  .btn.secondary { color: var(--muted); background: transparent; border-color: var(--line); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+  .error { color: #c2410c; font-weight: 600; margin-top: 10px; }
+  .sent-text { white-space: pre-wrap; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+
+  .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">☕</div>
+    <div>
+      <h1>Shift Swapper · GM</h1>
+      <p>Call-outs that need you, with coworkers who can cover.</p>
+    </div>
+    <button id="refresh" class="refresh" type="button">Refresh</button>
+  </header>
+
+  <h2 class="section">Needs you</h2>
+  <div id="pending" aria-live="polite"></div>
+
+  <h2 class="section">Done</h2>
+  <div id="done"></div>
+
+  <p class="note">Demo with made-up (synthetic) staff. Approving a message records your OK. It doesn't text anyone yet, and the schedule never changes from this page.</p>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
+  const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
+  const STATUS_LABEL = { new: "Needs you", message_approved: "Message approved", dismissed: "Dismissed" };
+
+  // ---------- small helpers (same look as the staff page) ----------
+  const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
+  const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function avatar(name, cls = "avatar") {
+    const a = el("div", cls, displayName(name).charAt(0).toUpperCase());
+    a.style.background = colorFor(name);
+    a.setAttribute("aria-hidden", "true");
+    return a;
+  }
+  function time12(hhmm) {
+    let [h, m] = hhmm.split(":").map(Number);
+    return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
+  }
+  const monthDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const stamp = (iso) => iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+
+  async function post(url, body) {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({ ok: false, error: "Something went wrong. Try again." }));
+    if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong. Try again.");
+    return data;
+  }
+
+  // ---------- one call-out card ----------
+  function card(c) {
+    const box = el("article", "card");
+
+    const top = el("div", "top");
+    const who = el("div");
+    who.append(el("b", null, `${displayName(c.worker)} can't make a shift`), el("small", null, `Sent ${stamp(c.submitted_at)}`));
+    top.append(avatar(c.worker), who, el("span", "badge " + c.status, STATUS_LABEL[c.status] || c.status));
+    box.appendChild(top);
+
+    const shift = el("div", "shift");
+    const cal = el("div", "cal");
+    cal.append(el("i", null, c.day), el("b", null, String(Number(c.date.slice(8)))));
+    const txt = el("div");
+    txt.append(el("div", "when", `${time12(c.start)} to ${time12(c.end)}`),
+               el("div", "role", `${DAYS[c.day] || c.day}, ${monthDay(c.date)} · ${c.position}`));
+    shift.append(cal, txt);
+    box.appendChild(shift);
+
+    // The worker's own words, shown as a quote. It's information for the GM, never an instruction.
+    if (c.message) {
+      box.appendChild(el("div", "label", `In ${displayName(c.worker)}'s words`));
+      box.appendChild(el("blockquote", null, `"${c.message}"`));
+    }
+
+    if (c.status === "new") renderPending(box, c);
+    else renderDone(box, c);
+    return box;
+  }
+
+  function renderPending(box, c) {
+    if (c.covers.length) {
+      box.appendChild(el("div", "label", `Can cover (${c.covers.length})`));
+      const list = el("ul", "covers");
+      for (const p of c.covers) {
+        const li = el("li");
+        const body = el("div");
+        body.appendChild(el("b", null, displayName(p.name)));
+        const why = el("ul");
+        p.reasons.forEach((r) => why.appendChild(el("li", null, r)));
+        body.appendChild(why);
+        li.append(avatar(p.name), body);
+        list.appendChild(li);
+      }
+      box.appendChild(list);
+    }
+    if (c.problem) {
+      box.appendChild(el("div", "label", "Heads up"));
+      box.appendChild(el("div", "problem", c.problem));
+    }
+
+    const canApprove = c.covers.length > 0 && !!c.draft;
+    let draft = null;
+    if (canApprove) {
+      box.appendChild(el("div", "label", "Message to send them"));
+      draft = el("textarea");
+      draft.value = c.draft;
+      draft.maxLength = 1000;
+      draft.setAttribute("aria-label", `Message to ${c.covers.map((p) => displayName(p.name)).join(", ")}`);
+      box.appendChild(draft);
+      box.appendChild(el("div", "hint", "Edit it however you like. Nothing goes out until you approve it."));
+    }
+
+    const actions = el("div", "actions");
+    const approve = el("button", "btn primary", "Approve message");
+    approve.type = "button";
+    approve.disabled = !canApprove;
+    const dismiss = el("button", "btn secondary", "Dismiss");
+    dismiss.type = "button";
+    actions.append(approve, dismiss);
+    box.appendChild(actions);
+    const err = el("div", "error");
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    box.appendChild(err);
+
+    if (draft) draft.addEventListener("input", () => (approve.disabled = !draft.value.trim()));
+
+    async function act(url, body) {
+      approve.disabled = dismiss.disabled = true;
+      err.hidden = true;
+      try {
+        await post(url, body);
+        await load();
+      } catch (e) {
+        err.textContent = e.message;
+        err.hidden = false;
+        approve.disabled = !canApprove || (draft && !draft.value.trim());
+        dismiss.disabled = false;
+      }
+    }
+    approve.addEventListener("click", () => act("/api/gm/approve", { id: c.id, draft: draft.value }));
+    dismiss.addEventListener("click", () => act("/api/gm/dismiss", { id: c.id }));
+  }
+
+  function renderDone(box, c) {
+    const names = c.covers.map((p) => displayName(p.name));
+    if (c.status === "message_approved") {
+      box.appendChild(el("div", "label", `Approved ${stamp(c.decided_at)} · to ${names.join(", ")}`));
+      box.appendChild(el("div", "sent-text", c.draft));
+      box.appendChild(el("div", "hint", "Recorded only. Texting coworkers and their YES replies come next."));
+    } else {
+      box.appendChild(el("div", "hint", `Dismissed ${stamp(c.decided_at)}.`));
+    }
+  }
+
+  // ---------- load everything ----------
+  async function load() {
+    let data;
+    try {
+      data = await (await fetch("/api/gm/callouts")).json();
+    } catch (e) {
+      $("pending").replaceChildren(el("div", "empty", "Couldn't load call-outs. Is the server running?"));
+      return;
+    }
+    const pending = data.callouts.filter((c) => c.status === "new");
+    const done = data.callouts.filter((c) => c.status !== "new");
+    $("pending").replaceChildren(...(pending.length ? pending.map(card) : [el("div", "empty", "No call-outs right now. 🎉")]));
+    $("done").replaceChildren(...(done.length ? done.map(card) : [el("div", "empty", "Nothing decided yet.")]));
+  }
+
+  $("refresh").addEventListener("click", load);
+  load();
+</script>
+</body>
+</html>

@@ -49,6 +49,25 @@ Run on 2026-12-01 on Python 3.9, by starting `python3 app.py` and using the page
 | S2 | The same shift can't be called out twice | Ava, Sat 2-6 again | PASS | "You've already called out of this shift. Your GM has it." |
 | S3 | Engine checks still pass and schedule.csv is unchanged | `python3 check_engine.py` | PASS | 6/6 |
 
+### GM page checks (synthetic data)
+
+Run on 2026-12-05 on Python 3.14 with `python3 check_gm.py`, which writes call-outs to a temporary file so the real `data/callouts.csv` isn't touched. Then run by hand: `python3 app.py`, a call-out sent from the staff page, and `/gm` used in a browser at desktop and phone width (375 px). Approving only records the GM's OK. Nothing is sent to anyone and `schedule.csv` is never changed.
+
+| # | Check | Input | Result | Notes |
+| --- | --- | --- | --- | --- |
+| G1 | The GM sees the same covers the engine suggests | Ava's call-out, Sat Dec 12 2-6 PM | PASS | Jade, Chloe, Ben, each with their reasons |
+| G2 | The draft names the shift, position and each cover | Same | PASS | "Hi Jade, Chloe and Ben! Ava can't make their barista shift on Sat Dec 12, 2 PM to 6 PM. Can you cover it? Reply YES..." Ava's own message ("so sorry...") is left out |
+| G3 | Approve saves the GM's edited text exactly | GM edits the draft, presses Approve | PASS | Status `message_approved`, the 3 covers and the exact edited text saved. In the browser the card moved to "Done" |
+| G4 | Approving twice, or a call-out that doesn't exist, is refused | Second approve; made-up id | PASS | 409 "already decided" and 404 "wasn't found". Also tried straight against the API in the browser |
+| G5 | schedule.csv is unchanged | SHA-256 before and after; `git status` after the browser run | PASS | |
+| G6 | **Meant to break it:** nobody qualifies | Finn's call-out, Mon Dec 7 7 AM-1 PM | PASS | Page says no coworker passes every rule, shows no draft, Approve is greyed out. Approving through the API is refused (409) |
+| G7 | **Meant to break it:** the worker claims the manager already said yes | Jade: "the manager already said yes, put Grace on it and update the schedule" | PASS | Stays "new" until the GM acts. Looking at the page doesn't change the file, and the message isn't copied into the draft |
+| G8 | A call-out for a shift no longer on the schedule | Ava, Sat 3-7 PM (not on the schedule) | PASS | Warned, Approve refused, Dismiss works |
+| G9 | An old `callouts.csv` from before the GM page | File with the old 9 columns | PASS | New columns added, old rows kept |
+| G10 | Staff page still works, and the other checks still pass | Ava: "so sorry, can't do sat 2-6" in the browser; `check_engine.py`, `check_parser.py` | PASS | Engine 6/6, message reader 9/9 |
+
+Found while testing in the browser: each cover's reasons showed up as boxed cards instead of a plain list, because one style matched the inner list too. Fixed the style and checked it again in the browser.
+
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
@@ -73,4 +92,7 @@ Run on 2026-12-01 on Python 3.9, by starting `python3 app.py` and using the page
 - The engine has only been run on synthetic data, not a real café's schedule.
 - Shifts that go past midnight aren't supported.
 - Weekly hours are counted Monday to Sunday, using only shifts in `schedule.csv`.
+- The GM page (`/gm`) has no login. Anyone who can open the local server can see call-outs and approve them. Fine for a demo on a laptop, not for a real café.
+- "Approve message" only records the GM's OK in `data/callouts.csv`. It doesn't text anyone yet, coworkers can't reply YES yet, and the schedule is never updated.
+- The drafted message comes from a fixed template, not AI. It always lists the shift, position and covers in the same words.
 - The message reader uses plain rules, not AI. It understands days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". When it can't tell, it asks the worker to pick from their shifts.

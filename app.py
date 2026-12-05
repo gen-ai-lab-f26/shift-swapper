@@ -1,7 +1,7 @@
-"""Staff call-out page: a tiny website where a worker says which shift they can't work.
+"""Shift Swapper web app: the staff call-out page and the GM page.
 
 Run:  python3 app.py
-Then open http://localhost:8000 in a browser.
+Then open http://localhost:8000 (staff) or http://localhost:8000/gm (GM) in a browser.
 
 The worker picks their name and types their message in their own words, like
 "can't do sat 2-6". parse_callout.py finds which of their shifts that means, and
@@ -9,30 +9,23 @@ the worker confirms it before anything is saved. Nothing is ever guessed silentl
 
 Python standard library only (no installs, Python 3.9+). It READS data/schedule.csv through
 swap_engine.py and never changes it. Each call-out is added as one row to
-data/callouts.csv, which the GM page will read later. Nothing is sent to anyone.
+data/callouts.csv. The GM page (gm.py) shows each call-out with suggested covers and a
+drafted message. Approving only records the GM's decision. Nothing is sent to anyone.
 """
 
-import csv
 import json
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from gm import STATUS_NEW, GMError, add_callout, decide, gm_view, read_callouts
 from parse_callout import understand
-from swap_engine import DATA_DIR, ShiftNotFoundError, find_shift, load_schedule
+from swap_engine import ShiftNotFoundError, find_shift, load_schedule
 
 PORT = 8000
 PAGE_FILE = Path(__file__).parent / "web" / "staff.html"
-CALLOUTS_FILE = DATA_DIR / "callouts.csv"
-CALLOUT_FIELDS = ["submitted_at", "worker", "date", "day", "start", "end", "position", "message", "status"]
+GM_PAGE_FILE = Path(__file__).parent / "web" / "gm.html"
 MAX_MESSAGE_LENGTH = 500
-
-
-def read_callouts():
-    if not CALLOUTS_FILE.exists():
-        return []
-    with open(CALLOUTS_FILE, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
 
 
 def already_called_out(shift):
@@ -45,7 +38,6 @@ def already_called_out(shift):
 
 def save_callout(shift, message):
     """Add one row to data/callouts.csv (creates the file the first time)."""
-    is_new = not CALLOUTS_FILE.exists()
     row = {
         "submitted_at": datetime.now().isoformat(timespec="seconds"),
         "worker": shift["worker"],
@@ -55,13 +47,9 @@ def save_callout(shift, message):
         "end": shift["end"],
         "position": shift["position"],
         "message": message,
-        "status": "new",  # the GM page will change this later
+        "status": STATUS_NEW,  # only the GM page changes this
     }
-    with open(CALLOUTS_FILE, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=CALLOUT_FIELDS)
-        if is_new:
-            writer.writeheader()
-        writer.writerow(row)
+    add_callout(row)
     return row
 
 
@@ -83,6 +71,10 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/shifts":
             # Every shift on the schedule, so the page can list each worker's own shifts.
             self._json(200, load_schedule())
+        elif self.path == "/gm":
+            self._send(200, GM_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        elif self.path == "/api/gm/callouts":
+            self._json(200, {"callouts": gm_view()})
         else:
             self._send(404, "Not found", "text/plain; charset=utf-8")
 
@@ -98,6 +90,8 @@ class Handler(BaseHTTPRequestHandler):
             self._understand()
         elif self.path == "/api/callout":
             self._callout()
+        elif self.path in ("/api/gm/approve", "/api/gm/dismiss"):
+            self._gm_decide(self.path.rsplit("/", 1)[1])
         else:
             self._send(404, "Not found", "text/plain; charset=utf-8")
 
@@ -140,10 +134,26 @@ class Handler(BaseHTTPRequestHandler):
 
         self._json(200, {"ok": True, "callout": save_callout(shift, message)})
 
+    def _gm_decide(self, action):
+        """The GM approves the drafted message or dismisses a call-out. Nothing is sent."""
+        try:
+            data = self._read_json()
+            cid = str(data["id"])
+        except (ValueError, KeyError, TypeError):
+            self._json(400, {"ok": False, "error": "Missing call-out id."})
+            return
+        try:
+            row = decide(cid, "approve" if action == "approve" else "dismiss", data.get("draft"))
+        except GMError as e:
+            self._json(e.status, {"ok": False, "error": str(e)})
+            return
+        self._json(200, {"ok": True, "callout": row})
+
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")
 
 
 if __name__ == "__main__":
-    print(f"Staff call-out page running at http://localhost:{PORT}  (Ctrl+C to stop)")
+    print(f"Staff call-out page: http://localhost:{PORT}")
+    print(f"GM page:             http://localhost:{PORT}/gm   (Ctrl+C to stop)")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

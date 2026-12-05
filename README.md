@@ -84,7 +84,15 @@ python3 check_engine.py
 python3 app.py
 ```
 
-Each confirmed call-out is saved as a row in `data/callouts.csv` (with the worker's own message) for the GM page to read later. It never changes the schedule and doesn't message anyone.
+Each confirmed call-out is saved as a row in `data/callouts.csv` (with the worker's own message). It never changes the schedule and doesn't message anyone.
+
+**Try the GM page.** With `python3 app.py` running, open http://localhost:8000/gm. Each new call-out shows up to 3 coworkers who could cover it, why each one qualified, and a drafted message the GM can edit. **Approve message** only records the GM's OK in `data/callouts.csv`. It doesn't text anyone yet, and the schedule never changes. If nobody qualifies, the page says so and there's nothing to approve.
+
+**Check the GM page logic.** Runs 9 checks, two of them meant to break it, on a temporary copy of the call-outs:
+
+```bash
+python3 check_gm.py
+```
 
 **Check the message reader.** Runs 9 example messages through it, including one meant to break it:
 
@@ -100,7 +108,10 @@ python3 check_parser.py
 | `data/schedule.csv` | One fake week of shifts (Dec 7-13, 2026) |
 | `swap_engine.py` | `find_shift()` finds the exact shift or says "shift not found". `find_covers()` suggests up to 3 coworkers who aren't working then, are trained for the position, are available for the whole shift, and stay at or under max hours. It only reads the CSVs and never changes the schedule. |
 | `check_engine.py` | Checks that the rules above work |
-| `app.py` | Runs the staff call-out page (standard-library web server, no installs) |
+| `app.py` | Runs the staff call-out page and the GM page (standard-library web server, no installs) |
+| `gm.py` | The GM side: lists call-outs with suggested covers, drafts the message from a fixed template, and records Approve or Dismiss. Never sends anything or changes the schedule |
+| `check_gm.py` | Checks the GM side, including "nobody qualifies" and "the manager already said yes" |
 | `parse_callout.py` | Reads a worker's own message (day, date, times) and finds which of their shifts it could mean. Plain rules, no AI yet |
 | `check_parser.py` | Checks the message reader on 9 example messages |
 | `web/staff.html` | The staff call-out page itself |
+| `web/gm.html` | The GM page itself |
