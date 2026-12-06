@@ -15,8 +15,8 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | --- | --- | --- | --- | --- | --- |
 | 1 | Drafts a message suggesting at least 3 coworkers whose real availability matches the shift | Ava can't work Sat 2026-12-12 14:00-18:00 (barista) | By hand: GM checks each person's schedule manually; ChatGPT: may suggest people already working or untrained | PASS: Jade, Chloe, Ben, each with reasons | E1, G1 |
 | 2 | The drafted message goes to the GM before anyone else | Ava's call-out, Sat Dec 12 2-6 PM | By hand: worker texts group chat directly, no GM review | PASS: GM reviews and approves draft before any coworker is contacted | G3 |
-| 3 | | | | | |
-| 4 | | | | | |
+| 3 | A call-out for a shift that doesn't exist gives an error, doesn't guess | Ava, 2026-12-12 14:00-18:00 (near miss) | ChatGPT: may invent a shift or guess | PASS: "Shift not found," no guessing | E2 |
+| 4 | Someone not trained for the position is excluded | Emma: register/kitchen only | ChatGPT: may suggest untrained people | PASS: Emma excluded, that was her only failed rule | E4 |
 | 5 | Meant to break it: A call-out with no date. Does it ask which Tuesday, or guess? | "I am sick, can't work my 2-8pm shift on Tuesday" | ChatGPT: guesses a Tuesday, may pick the wrong one | PASS: Asked which Tuesday, offered Tue 12-8 to confirm, didn't guess | P8 |
 
 ### Engine checks (synthetic data, code only)
