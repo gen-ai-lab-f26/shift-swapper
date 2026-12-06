@@ -118,10 +118,10 @@ Found while testing in the browser: when nobody qualified, the GM's warning stil
 
 ## 4. One real failure, and the fix
 
-- **What broke:**
-- **How we found it:**
-- **What we changed:**
-- **How we checked the fix:**
+- What broke: On the GM page, each cover's reasons showed up as boxed cards instead of a plain list.
+- How we found it: Browser testing the GM page on Dec 5.
+- What we changed: Fixed the style so reasons show as a plain list.
+- How we checked the fix: Re-ran the GM page checks, G1 passed.
 
 ## 5. Known limits
 
