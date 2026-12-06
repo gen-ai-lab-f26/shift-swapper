@@ -35,11 +35,11 @@ Baseline: [doing it by hand, or a plain AI chat]. The full log is in [TEST_LOG.m
 
 | Check | Baseline | [Product name] |
 | --- | --- | --- |
-| [Check 1] | [Pass or fail] | [Pass or fail] |
-| [Check 2] | [Pass or fail] | [Pass or fail] |
-| [Check 3] | [Pass or fail] | [Pass or fail] |
-| [Check 4] | [Pass or fail] | [Pass or fail] |
-| [Check 5, meant to break it] | [Pass or fail] | [Pass or fail] |
+| Drafts a message with at least 3 available coworkers | By hand or ChatGPT | PASS |
+| Draft goes to GM before anyone else | Worker texts group directly | PASS |
+| Shift that doesn't exist gives an error | ChatGPT may invent one | PASS |
+| Untrained person is excluded | ChatGPT may suggest them | PASS |
+| Call-out with no date asks which Tuesday | ChatGPT guesses | PASS |
 
 ### Outside testers
 
@@ -47,7 +47,7 @@ Baseline: [doing it by hand, or a plain AI chat]. The full log is in [TEST_LOG.m
 
 ### What broke, and what we changed
 
-[One real failure, how you found it, and the fix.]
+On the GM page, each cover's reasons showed up as boxed cards instead of a plain list. Found during browser testing Dec 5. Fixed the style so reasons show as a plain list. Re-ran the GM page checks, G1 passed.
 
 ## What it costs
 
