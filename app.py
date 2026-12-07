@@ -2,6 +2,7 @@
 
 Run:  python3 app.py
 Then open http://localhost:8000 (staff) or http://localhost:8000/gm (GM) in a browser.
+The GM's staff & schedule page (who works when, availability, training) is http://localhost:8000/gm/staff.
 Coworkers answer on their own link, http://localhost:8000/reply/<code>, which the GM
 page shows after the GM approves a drafted message. The worker who called out follows
 their request on http://localhost:8000/status/<code>, shown after they call out.
@@ -19,6 +20,7 @@ data/schedule.csv only changes when the GM approves a swap after a coworker's YE
 
 import json
 import re
+from urllib.parse import parse_qs, urlsplit
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,9 +28,12 @@ from pathlib import Path
 from gm import (
     STATUS_NEW, GMError, add_callout, decide, gm_view, read_callouts, send_no_cover, worker_view,
 )
-from parse_callout import understand
+import ai_client
+from ai_drafts import with_ai_drafts
+from ai_parse import understand_ai
 from swap import answer, approve_swap, deny_swap, reply_view
 from swap_engine import ShiftNotFoundError, find_shift, load_schedule
+import roster
 import teamchat
 
 PORT = 8000
@@ -37,6 +42,10 @@ GM_PAGE_FILE = Path(__file__).parent / "web" / "gm.html"
 REPLY_PAGE_FILE = Path(__file__).parent / "web" / "reply.html"
 STATUS_PAGE_FILE = Path(__file__).parent / "web" / "status.html"
 TEAM_PAGE_FILE = Path(__file__).parent / "web" / "team.html"
+GM_STAFF_PAGE_FILE = Path(__file__).parent / "web" / "gm_staff.html"
+# Shared files every page loads (icons and initials avatars). Only these names are served.
+ASSETS = {"ui.js": ("ui.js", "text/javascript; charset=utf-8"),
+          "fonts/Nunito.ttf": ("fonts/Nunito.ttf", "font/ttf")}  # the bundled font (web/fonts/OFL.txt)
 # Reply links: /reply/<code>, where code is the random token from swap.create_links().
 REPLY_PATH = re.compile(r"^/(api/)?reply/([A-Za-z0-9_-]{16,64})$")
 # Status links: /status/<code>, the worker's own view of their call-out.
@@ -102,11 +111,27 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/gm":
             self._send(200, GM_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
         elif self.path == "/api/gm/callouts":
-            self._json(200, {"callouts": teamchat.with_backup(gm_view())})
+            # The AI rewrites the drafts in a friendlier voice; the templates stay if it can't.
+            self._json(200, {"callouts": with_ai_drafts(teamchat.with_backup(gm_view()))})
         elif self.path == "/team":
             self._send(200, TEAM_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
-        elif self.path == "/api/team":
-            self._json(200, teamchat.team_view())
+        elif urlsplit(self.path).path == "/api/team":
+            # Each person sees the chat without who offered to help (only the GM sees that).
+            me = parse_qs(urlsplit(self.path).query).get("me", [""])[0]
+            self._json(200, teamchat.team_view_for(me))
+        elif self.path == "/gm/staff":
+            self._send(200, GM_STAFF_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        elif self.path == "/api/gm/staff":
+            self._json(200, roster.roster_view())
+        elif self.path.startswith("/assets/") and self.path[len("/assets/"):] in ASSETS:
+            name, kind = ASSETS[self.path[len("/assets/"):]]
+            data = (Path(__file__).parent / "web" / name).read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
         else:
             self._send(404, "Not found", "text/plain; charset=utf-8")
 
@@ -149,7 +174,9 @@ class Handler(BaseHTTPRequestHandler):
         if not worker or not message:
             self._json(400, {"ok": False, "error": "Please pick your name and write a message."})
             return
-        result = understand(worker, message)
+        # The AI reads the message first; the plain rules take over if it's off, unsure or wrong.
+        result = understand_ai(worker, message)
+        result.pop("ai_note", None)  # for checks and debugging, not for the page
         result["ok"] = True
         self._json(200, result)
 
@@ -255,5 +282,11 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"Staff call-out page: http://localhost:{PORT}")
     print(f"GM page:             http://localhost:{PORT}/gm")
+    print(f"GM staff & schedule: http://localhost:{PORT}/gm/staff")
     print(f"Team chat:           http://localhost:{PORT}/team   (Ctrl+C to stop)")
+    key, model, on = ai_client.settings()
+    if key and on:
+        print(f"AI: on ({model}). If it's slow or offline, the plain rules take over.")
+    else:
+        print("AI: off (no OPENROUTER_API_KEY in .env). Using the plain rules.")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

@@ -62,7 +62,7 @@ Pull before you start (`git pull`), commit when something works, and push when y
 
 ## Running it
 
-Right now this is only the core scheduling logic: plain Python, no LLM, no web app, no API key. Everything runs on **synthetic** (fake) data in `data/`.
+Plain Python with no installs. The AI step is optional: it needs an OpenRouter key in `.env`, and without one the app uses its plain rules. Everything runs on **synthetic** (fake) data in `data/`.
 
 **You need:** Python 3.9 or newer. Check with `python3 --version`. Nothing else to install.
 
@@ -92,12 +92,31 @@ Each confirmed call-out is saved as a row in `data/callouts.csv` (with the worke
 
 **The worker can follow along.** After calling out, the worker taps **Check on it** to open their own status link: "Your GM has it", then "Your GM asked 3 coworkers", "Someone said yes", and finally "Jade is covering". When nobody can cover (or everyone says Can't), the GM page drafts a message to the worker instead. The GM edits it and presses **Send to [name]**, and it shows on the worker's status link. The GM page also has **Copy [name]'s status link** in case the worker loses it.
 
-**When no one can cover: backup options.** After confirming the shift, the worker can tell the GM why (Sick, Family, Car or transit, School, their own words, or Skip). Only the GM sees it. Each GM card shows how much notice the worker gave ("Sent 3h 10m before the shift") and a live "Starts in ..." badge that turns amber under a day and red under 4 hours. When nobody passes every rule, or everyone asked said Can't, the card opens **🛟 Backup options**:
+**When no one can cover: backup options.** After confirming the shift, the worker can tell the GM why (Sick, Family, Car or transit, School, their own words, or Skip). Only the GM sees it. Each GM card shows how much notice the worker gave ("Sent 3h 10m before the shift") and a live "Starts in ..." badge that turns amber under a day and red under 4 hours. When nobody passes every rule, or everyone asked said Can't, the card opens **Backup options**:
 
 - **Ask the whole team:** posts a drafted request to the in-app team chat at http://localhost:8000/team. It doesn't say who called out or why.
 - **Ask someone on shift that day:** lists people already working that day right before or after the shift, with a ready-made "could you stay until 6 PM?" or "could you come in at 7 AM?" ask, posted to the team chat addressed to them.
 
-On the team chat, staff pick their name, tap **I can help**, or write a message. Whoever offered shows up on the GM card with **Give [name] the shift**. It still refuses anyone already working at that time, but the GM can go past the softer rules (availability, max hours, training), which are shown as warnings first and saved on the call-out. Nothing is texted.
+On the team chat, staff pick their name, tap **I can help**, or write a message. Who offered is private: coworkers see the GM's post but never who offered, and the person who offered sees only their own "You offered". Whoever offered shows up on the GM card with **Give [name] the shift**. It still refuses anyone already working at that time, but the GM can go past the softer rules (availability, max hours, training), which are shown as warnings first and saved on the call-out. Nothing is texted.
+
+**See the whole team (GM).** With `python3 app.py` running, open http://localhost:8000/gm/staff (or tap **Staff & schedule** at the top of the GM page). One row per person: what they're trained to do, their hours this week out of their max, and for each day their shift and the times they said they're free. Shifts someone called out of, or that fall outside their availability, are outlined in amber, and covers say who they're covering for. Tap **Barista**, **Kitchen** or **Register** to bring the people trained for it to the top. This page only reads the data.
+
+**The look.** Every page uses the same blue colours, cute colorful clipart-style icons drawn as SVG (no emoji), each person's initials in a coloured circle, and the Nunito font. The icons and avatars come from one shared file, `web/ui.js`, and the font is in `web/fonts/` (free to use under the SIL Open Font License, see `web/fonts/OFL.txt`), so nothing is downloaded from the internet.
+
+**The AI step.** Two jobs, and the GM still decides everything:
+
+1. **Reading messy texts.** On the staff page the AI reads messages like "cant make it 2nite, sik af" and finds which of that worker's shifts it means, plus a guess at the why (Sick, Family, Car or transit, School). A small tag under the answer says **Read by AI** or **Read by the app's rules**, and the worker still taps to confirm.
+2. **Writing the drafts.** On the GM page the AI rewrites the message to the suggested coworkers and the "can anyone cover?" team-chat post in a friendlier voice. They're marked **Written by AI**, and the GM edits and approves them as before.
+
+The AI never picks who covers (that's still `swap_engine.py`'s rules) and it is never told the worker's private why. Code checks every AI answer and falls back to the plain rules or the fixed template if the AI is off, slow, unsure, made something up, or wrote something unsafe.
+
+To turn it on, copy `.env.example` to `.env` and put your OpenRouter key in it (`OPENROUTER_API_KEY=sk-or-...`). Never upload `.env`. With no key, everything works exactly as before. `python3 ai_client.py` tells you whether the key is found and makes one test call.
+
+**Check the AI step (break-it checks).** 18 checks with a fake AI that's offline, returns garbage, makes up shifts, obeys a prompt injection, or leaks the why, then 8 checks with the real AI if your key is in `.env` (they say SKIPPED otherwise):
+
+```bash
+python3 check_ai.py
+```
 
 **Reset the demo.** Approving a swap really changes `data/schedule.csv`, and `check_engine.py` expects the original week. To start over:
 
@@ -139,6 +158,12 @@ python3 check_backup.py
 python3 check_parser.py
 ```
 
+**Check the redesign.** Runs 10 checks: the team chat hides who offered, the staff & schedule page matches the CSV files, no emoji are left, every page is blue and loads the shared icons, avatars show initials, and every older check still passes:
+
+```bash
+python3 check_redesign.py
+```
+
 **What's in it:**
 
 | File | What it does |
@@ -162,3 +187,12 @@ python3 check_parser.py
 | `teamchat.py` | Backup options when no one passes every rule: the team chat, asking people on shift that day to stay late or come in early, and giving the shift to someone who offered (through `swap.py`'s one-row change) |
 | `check_backup.py` | Checks the backup options and that the worker's "why" never reaches coworkers |
 | `web/team.html` | The all-staff team chat page (`/team`) |
+| `roster.py` | The GM's staff & schedule page data: each person's training, hours, availability and shifts this week. Reads only |
+| `web/gm_staff.html` | The GM's staff & schedule page (`/gm/staff`) |
+| `web/ui.js` | The shared SVG icons and initials avatars every page uses (served at `/assets/ui.js`) |
+| `web/fonts/Nunito.ttf` | The Nunito font every page uses (served at `/assets/fonts/Nunito.ttf`), with its license in `web/fonts/OFL.txt` |
+| `check_redesign.py` | Checks the private offers, the staff & schedule page, the new look, and re-runs every older check |
+| `ai_client.py` | The one place the app talks to the AI (OpenRouter), reading the key from `.env`. Gives up quietly after 8 seconds or on any error, so the app falls back to its plain rules |
+| `ai_parse.py` | AI step 1: reads a worker's messy call-out text and picks which of *their own* shifts it means. Code double-checks the answer; the plain rules in `parse_callout.py` take over if it's wrong |
+| `ai_drafts.py` | AI step 2: friendlier drafts of the coworker ask and the team-chat post. Every draft is checked for the private why, extra names, links and missing facts before the GM sees it |
+| `check_ai.py` | Break-it checks for the AI step, with a fake AI and (if there's a key) the real one |

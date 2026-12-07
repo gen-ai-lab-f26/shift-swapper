@@ -173,7 +173,7 @@ def on_shift_options(shift, staff=None, schedule=None):
 
 def draft_help(row):
     """The all-staff post. No worker name and no reason: those stay between them and the GM."""
-    return (f"🆘 Can anyone cover a {row['position']} shift on {_when(row)}, "
+    return (f"Can anyone cover a {row['position']} shift on {_when(row)}, "
             f"{_span(row['start'], row['end'])}? Tap \"I can help\" if you can. "
             "I'll confirm before the schedule changes. Thanks, team!")
 
@@ -226,7 +226,7 @@ def volunteer(author, post_id, path=None, chat_path=CHAT_FILE, staff_path=STAFF_
         if row["status"] not in OPEN_FOR_BACKUP:
             raise ChatError("This shift is already sorted. Thanks anyway!", status=409)
         if _same_name(name, row["worker"]):
-            raise ChatError("That's your own shift. 🙂", status=409)
+            raise ChatError("That's your own shift.", status=409)
         if any(c["kind"] == VOLUNTEER and c["callout_id"] == post["callout_id"] and _same_name(c["author"], name)
                for c in chat):
             raise ChatError("You already offered. Your GM will confirm.", status=409)
@@ -253,6 +253,32 @@ def team_view(chat_path=CHAT_FILE, callouts_path=None, staff_path=STAFF_FILE):
                                   if c["kind"] == VOLUNTEER and c["callout_id"] == p["callout_id"]]
         posts.append(item)
     return {"staff": [p["name"] for p in load_staff(staff_path)], "posts": posts}
+
+
+def team_view_for(viewer="", chat_path=CHAT_FILE, callouts_path=None, staff_path=STAFF_FILE):
+    """The team chat as one staff member sees it. This is what the /team page shows.
+
+    Who offered to help is private between that person and the GM: everyone else sees the GM's
+    post and the chat, but no "X offered" lines and no list of names. The viewer sees only
+    their own offer ("you_offered"). team_view() above still has everything, for the GM side.
+    """
+    full = team_view(chat_path, callouts_path, staff_path)
+    me = ""
+    if viewer:
+        me = next((n for n in full["staff"] if _same_name(n, str(viewer))), "")
+    posts = []
+    for p in full["posts"]:
+        if p["kind"] == VOLUNTEER:
+            if me and _same_name(p["author"], me):
+                posts.append(dict({k: p[k] for k in ("id", "posted_at", "author", "kind", "reply_to")},
+                                  to="", text="You offered to help. Only the GM can see this."))
+            continue
+        item = dict(p)
+        if p["kind"] in (HELP, ASK):
+            item["you_offered"] = bool(me) and any(_same_name(v, me) for v in p["volunteers"])
+            del item["volunteers"]
+        posts.append(item)
+    return {"staff": full["staff"], "posts": posts}
 
 
 def backup_view(row, schedule, replies_path, chat_path=CHAT_FILE, staff=None):
