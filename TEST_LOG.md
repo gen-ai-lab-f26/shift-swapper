@@ -194,6 +194,7 @@ Run on 2026-12-07 on Python 3.9.25 and 3.13 with `python3 check_ai.py`. Checks A
   - With the fake AI: new check A16b passes, and the other 18 still pass (19/19).
   - Every older check still passes.
   - With the real AI: Sky re-ran `python3 check_ai.py` on Dec 7 and got 8/8. L7 and L8 now say **used: ai**, and both real drafts passed the safety check: no why, no extra names, with the day, time and YES / "I can help". L1-L5 gave the same results as the first run. L6 still went to the rules.
+  - Re-run on Dec 7 on a second laptop with its own new OpenRouter key (`python3 check_ai.py`, model `google/gemini-3.7-flash`): 19/19 fake-AI checks and 8/8 real-AI checks passed, exit code 0. L7 and L8 both said **used: ai**. L1-L5 matched the earlier runs, and L6 (prompt injection) again went to the rules with nothing approved.
 
 Limits: the AI's answers can change from run to run, so the fake-AI checks test our safety checks, not the AI. The live checks (L1-L8) show what the real AI did on the day they ran. The why check looks for a fixed list of reason words plus the words in the worker's own why. A draft that hints at a reason with other words (like "under the weather") would get through, but the AI is never told the why in the first place. When the AI is slow, the staff page waits up to 8 seconds before the rules take over. After a failure, the AI is skipped for 60 seconds.
 
