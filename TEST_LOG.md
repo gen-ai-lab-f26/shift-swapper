@@ -15,7 +15,7 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | --- | --- | --- | --- | --- | --- |
 | 1 | Drafts a message suggesting at least 3 coworkers whose real availability matches the shift | Ava can't work Sat 2026-12-12 14:00-18:00 (barista) | By hand: GM checks each person's schedule manually; ChatGPT: may suggest people already working or untrained | PASS: Jade, Chloe, Ben, each with reasons | E1, G1 |
 | 2 | The drafted message goes to the GM before anyone else | Ava's call-out, Sat Dec 12 2-6 PM | By hand: worker texts group chat directly, no GM review | PASS: GM reviews and approves draft before any coworker is contacted | G3 |
-| 3 | A call-out for a shift that doesn't exist gives an error, doesn't guess | Ava, 2026-12-12 14:00-18:00 (near miss) | ChatGPT: may invent a shift or guess | PASS: "Shift not found," no guessing | E2 |
+| 3 | A call-out for a shift that doesn't exist gives an error, doesn't guess | Ava, 2026-12-12 14:00-16:00 (near miss) | ChatGPT: may invent a shift or guess | PASS: "Shift not found," no guessing | E2 |
 | 4 | Someone not trained for the position is excluded | Emma: register/kitchen only | ChatGPT: may suggest untrained people | PASS: Emma excluded, that was her only failed rule | E4 |
 | 5 | Meant to break it: A call-out with no date. Does it ask which Tuesday, or guess? | "I am sick, can't work my 2-8pm shift on Tuesday" | ChatGPT: guesses a Tuesday, may pick the wrong one | PASS: Asked which Tuesday, offered Tue 12-8 to confirm, didn't guess | P8 |
 
@@ -214,6 +214,8 @@ Limits: the AI's answers can change from run to run, so the fake-AI checks test 
 - What we changed: Fixed the style so reasons show as a plain list.
 - How we checked the fix: Re-ran the GM page checks, G1 passed.
 
+- - A second real failure, found with the real AI on Dec 7 (the AI's drafts were never used), is written up as **F1** in section 2, under the AI step checks.
+
 ## 5. Known limits
 
 *What it still can't do, or does badly. Say it before someone else finds it.*
@@ -229,5 +231,5 @@ Limits: the AI's answers can change from run to run, so the fake-AI checks test 
 - The team chat has no login either. Anyone can pick any name and tap **I can help** for them. Nobody is notified of new posts; they show up when the page refreshes (every 10 seconds).
 - **Give [name] the shift** lets the GM skip availability, max hours and training. It still refuses anyone already working then. Stay late / come early only suggests people whose own shift doesn't overlap the call-out, and hands them the whole call-out shift (not part of it).
 - The countdown uses the computer's clock, and the synthetic week is Dec 7-13, 2026.
-- The drafted message comes from a fixed template, not AI. It always lists the shift, position and covers in the same words.
-- The message reader uses plain rules, not AI. It understands days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". When it can't tell, it asks the worker to pick from their shifts.
+- The drafted messages are written by AI (Gemini through OpenRouter). Every draft goes through a safety check (no why, no extra names, no links, must have the day, time and YES or "I can help"). If the AI fails or a draft fails the check, the old fixed template is used instead.
+- The message reader uses AI first, then plain rules if the AI is off, slow (over 8 seconds), unsure, or names a shift that isn't the worker's. The plain rules understand days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". Either way, the worker always taps to confirm the shift.
