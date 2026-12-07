@@ -9,7 +9,7 @@ For the general manager of a small café: when a worker can't make a shift, Shif
 
 ## Who it's for
 
-**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.]
+**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.
 
 **Today:** A worker who can't make a shift texts the staff group chat and waits. Once someone agrees, they text the GM, who checks by hand whether that person is already working, trained for the position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
 
