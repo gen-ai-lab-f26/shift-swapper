@@ -123,9 +123,9 @@ def main():
     ok = ([p["kind"] for p in team["posts"]] == ["help", "ask", "volunteer", "volunteer", "message"]
           and team["posts"][0]["open"] and team["posts"][1]["to"] == "Chloe (synthetic)"
           and set(vols) == {"Ava (synthetic)", "Chloe (synthetic)"}
-          and vols["Ava (synthetic)"]["blocked"].startswith("already working 07:00-15:00")
+          and vols["Ava (synthetic)"]["blocked"].startswith("already working 7 AM to 3 PM")
           and not vols["Chloe (synthetic)"]["blocked"]
-          and vols["Chloe (synthetic)"]["warnings"] == ["only available Mon 12:00-20:00, not the whole shift"]
+          and vols["Chloe (synthetic)"]["warnings"] == ["only available Mon 12 PM to 8 PM, not the whole shift"]
           and "hospital" not in json.dumps(team))
     report("B3", "Team chat: GM asks everyone and Chloe, staff offer, GM sees who can take it", ok,
            f"posts = {[p['kind'] for p in team['posts']]}; Ava blocked = {vols['Ava (synthetic)']['blocked']!r}; "
