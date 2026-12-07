@@ -110,6 +110,8 @@ On the team chat, staff pick their name, tap **I can help**, or write a message.
 
 The AI never picks who covers (that's still `swap_engine.py`'s rules) and it is never told the worker's private why. Code checks every AI answer and falls back to the plain rules or the fixed template if the AI is off, slow, unsure, made something up, or wrote something unsafe.
 
+**What leaves the laptop.** With a key in `.env`, these go to OpenRouter (an outside service): for step 1, the worker's call-out message exactly as typed (which can itself say why, like "got the flu") and the dates, times and positions of their own shifts. The app adds no names (only whatever the worker typed). For step 2: the first names of the suggested covers and of the worker who called out, plus the shift's day, time and position. Nothing else from `data/` is sent. With no key, nothing leaves the laptop.
+
 To turn it on, copy `.env.example` to `.env` and put your OpenRouter key in it (`OPENROUTER_API_KEY=sk-or-...`). Never upload `.env`. With no key, everything works exactly as before. `python3 ai_client.py` tells you whether the key is found and makes one test call.
 
 **Check the AI step (break-it checks).** 19 checks with a fake AI that's offline, returns garbage, makes up shifts, obeys a prompt injection, or leaks the why, then 8 checks with the real AI if your key is in `.env` (they say SKIPPED otherwise):
