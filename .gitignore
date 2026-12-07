@@ -34,3 +34,5 @@ data/callouts.csv
 data/replies.csv
 data/team_chat.csv
 data/*.csv.tmp
+# Local backups made while building
+_old-copy*/
