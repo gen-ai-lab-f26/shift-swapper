@@ -39,6 +39,16 @@ def _to_minutes(hhmm):
     hours, minutes = hhmm.strip().split(":")
     return int(hours) * 60 + int(minutes)
 
+def _time12(hhmm):
+    """'14:00' -> '2 PM', '07:30' -> '7:30 AM'."""
+    h, m = (int(x) for x in hhmm.split(":"))
+    return f"{h % 12 or 12}{f':{m:02d}' if m else ''} {'PM' if h >= 12 else 'AM'}"
+
+
+def _span(start, end):
+    """'14:00', '18:00' -> '2 PM to 6 PM'."""
+    return f"{_time12(start)} to {_time12(end)}"
+
 
 def _same_name(a, b):
     """Compare names ignoring capital letters and extra spaces."""
