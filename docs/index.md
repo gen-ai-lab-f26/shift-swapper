@@ -64,7 +64,7 @@ A second failure, with the real AI on Dec 7: every AI-written draft was quietly 
 
 **[Ready for real users / Needs another round / Stop here]**
 
-[Two or three sentences on why, pointing to your evidence.]
+Ready for real users. All five main checks passed, including the break-it test where the tool asked which Tuesday instead of guessing. The GM page failure was caught in testing and fixed. The one gap is outside testers, which are in progress.
 
 Known limits: no login on the GM page or the team chat (anyone can pick any name), nothing is texted, shifts past midnight aren't supported, and so far it has only run on synthetic data.
 
@@ -83,7 +83,9 @@ The staff call-out page: a worker writes a messy message and the app finds the e
 Shipped: the GM page, coworker reply links and swap approval, the worker's status link, backup options (team chat, stay late / come in early), the GM's staff & schedule page, a redesign, and the AI step with break-it checks. [What you would do next.]
 
 ## Who did what
-
+Skylar: Staff call-out page, AI step for messy texts, calendar schedule sheet.
+Raquel: GM page, coworker replies, worker status link.
+Jared: TEST_LOG checks and failure log, Product Page evidence.
 **Team:** Raquel, Skylar, Jared. [Name: what they owned. One line each.]
 
 Models and tools used: Gemini 3.7 Flash (`google/gemini-3.7-flash`) through OpenRouter, inside the app. Python standard library only. ChatGPT as the baseline. [Coding assistants the team used.]
