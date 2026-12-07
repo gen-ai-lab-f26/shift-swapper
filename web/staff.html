@@ -123,6 +123,7 @@
   }
   .send:disabled { opacity: .45; cursor: default; }
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
+  .note a { color: var(--brand); font-weight: 600; }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
@@ -152,7 +153,7 @@
     <div id="messages" class="messages" aria-live="polite"></div>
   </section>
 
-  <p class="note">Demo with made-up (synthetic) staff. Nothing changes on the schedule until your GM approves it.</p>
+  <p class="note"><a href="/team">Open the team chat</a> · Demo with made-up (synthetic) staff. Nothing changes on the schedule until your GM approves it.</p>
 </main>
 
 <div id="composer" class="composer" hidden>
@@ -170,6 +171,8 @@
   let schedule = [];
   let worker = null;
   let lastMessage = "";
+  let pendingShift = null;  // the confirmed shift, waiting for the optional "why"
+  let whyBox = null;
 
   // ---------- small helpers ----------
   const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
@@ -267,6 +270,7 @@
 
   $("switch").addEventListener("click", () => {
     worker = null;
+    pendingShift = null;
     $("chat").hidden = true;
     $("composer").hidden = true;
     $("pick").hidden = false;
@@ -286,11 +290,16 @@
     e.preventDefault();
     const message = $("text").value.trim();
     if (!message || !worker) return;
-    lastMessage = message;
-    say("me", message);
     $("text").value = "";
     $("text").style.height = "48px";
     $("send").disabled = true;
+    if (pendingShift) {  // they typed their "why" instead of tapping a button
+      if (whyBox) lockButtons(whyBox);
+      say("me", message);
+      return sendCallout(message);
+    }
+    lastMessage = message;
+    say("me", message);
 
     let r;
     try {
@@ -348,15 +357,34 @@
     botSays("No problem. Here are all your shifts this week:", box);
   }
 
-  // ---------- step 4: send the confirmed shift to the GM ----------
+  // ---------- step 4: the optional "why" (only the GM sees it) ----------
+  const WHY = [["🤒", "Sick"], ["👨‍👩‍👧", "Family"], ["🚗", "Car or transit"], ["📚", "School"]];
   async function confirm(s, button) {
     lockButtons(button.closest(".msg"));
     say("me", `That's the one: ${describe(s)}`);
+    pendingShift = s;
+    whyBox = el("div", "chips");
+    WHY.forEach(([emoji, label]) => whyBox.appendChild(chip(`${emoji} ${label}`, () => {
+      lockButtons(whyBox);
+      say("me", `${emoji} ${label}`);
+      sendCallout(label);
+    })));
+    whyBox.appendChild(chip("Skip", () => { lockButtons(whyBox); say("me", "I'd rather not say"); sendCallout(""); }));
+    botSays("Got it. Want to tell your GM why? Only your GM sees this, never your coworkers.",
+            "Tap one, or type it in your own words.", whyBox);
+    $("text").focus();
+  }
+
+  // ---------- step 5: send the confirmed shift to the GM ----------
+  async function sendCallout(reason) {
+    const s = pendingShift;
+    if (!s) return;
+    pendingShift = null;
     let out;
     try {
       const res = await fetch("/api/callout", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ worker: s.worker, date: s.date, start: s.start, end: s.end, message: lastMessage }),
+        body: JSON.stringify({ worker: s.worker, date: s.date, start: s.start, end: s.end, message: lastMessage, reason }),
       });
       out = await res.json();
     } catch (err) {

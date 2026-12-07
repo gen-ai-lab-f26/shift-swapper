@@ -107,6 +107,30 @@
   .covered-box { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--bg); border: 2px solid var(--ok); font-weight: 600; }
 
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
+  .note a, .team-link { color: var(--brand); font-weight: 600; }
+
+  /* Timing: when it was sent, and how long until the shift starts */
+  .timing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: .88rem; color: var(--muted); }
+  .clock { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+  .clock.soon { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+  .clock.urgent { background: #dc2626; color: #fff; border-color: transparent; }
+  .why { background: var(--bg); border-radius: 14px; padding: 8px 12px; font-weight: 600; word-wrap: break-word; }
+
+  /* Backup options when no one passes every rule */
+  .backup { margin-top: 16px; padding: 14px; border-radius: 18px; border: 2px dashed var(--brand-2); background: var(--bg); }
+  .backup h3 { margin: 0 0 2px; font-size: 1.05rem; }
+  .backup > .hint:first-of-type { margin-top: 0; }
+  .backup .label { margin-top: 14px; }
+  .options { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .options > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .options .who { display: flex; align-items: center; gap: 10px; }
+  .options .who > .avatar { width: 32px; height: 32px; font-size: .85rem; }
+  .options .who small { display: block; color: var(--muted); font-size: .85rem; }
+  .warn-list { margin: 6px 0 0; padding-left: 18px; color: var(--warn); font-size: .85rem; }
+  .ok-line { margin-top: 6px; color: var(--ok); font-size: .85rem; font-weight: 600; }
+  textarea.small { min-height: 96px; margin-top: 8px; }
+  .posted { margin-top: 6px; font-size: .85rem; color: var(--muted); }
+  .posted b { color: var(--ok); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -130,7 +154,7 @@
   <h2 class="section">Done</h2>
   <div id="done"></div>
 
-  <p class="note">Demo with made-up (synthetic) staff. Nothing is texted: share each coworker's link yourself. The schedule only changes when you approve a swap.</p>
+  <p class="note"><a href="/team" target="_blank" rel="noopener noreferrer">Open the team chat</a> · Demo with made-up (synthetic) staff. Nothing is texted: share each coworker's link yourself. The schedule only changes when you approve a swap.</p>
 </main>
 
 <script>
@@ -164,6 +188,30 @@
   const monthDay = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const stamp = (iso) => iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
 
+  // ---------- timing: how much notice, and how long until the shift ----------
+  const OPEN_CLOCK = ["new", "message_approved", "yes_received", "no_cover"];
+  const shiftStart = (c) => new Date(`${c.date}T${c.start}:00`);
+  function span(ms) {
+    const mins = Math.round(Math.abs(ms) / 60000);
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d) return `${d}d ${h}h`;
+    if (h) return `${h}h ${m}m`;
+    return `${m}m`;
+  }
+  function notice(c) {
+    const ms = shiftStart(c) - new Date(c.submitted_at);
+    return ms >= 0 ? `${span(ms)} before the shift` : `${span(ms)} after the shift started`;
+  }
+  // Updates every "Starts in" badge once a minute without reloading the page (so drafts aren't lost).
+  function tick() {
+    document.querySelectorAll(".clock[data-start]").forEach((b) => {
+      const ms = new Date(b.dataset.start) - new Date();
+      b.textContent = ms > 0 ? `Starts in ${span(ms)}` : `Started ${span(ms)} ago`;
+      b.className = "clock" + (ms < 4 * 3600e3 ? " urgent" : ms < 24 * 3600e3 ? " soon" : "");
+    });
+  }
+  setInterval(tick, 60000);
+
   async function post(url, body) {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({ ok: false, error: "Something went wrong. Try again." }));
@@ -180,6 +228,16 @@
     who.append(el("b", null, `${displayName(c.worker)} can't make a shift`), el("small", null, `Sent ${stamp(c.submitted_at)}`));
     top.append(avatar(c.worker), who, el("span", "badge " + c.status, STATUS_LABEL[c.status] || c.status));
     box.appendChild(top);
+
+    // How much notice the worker gave, and (while it's still open) a live countdown to the shift.
+    const timing = el("div", "timing");
+    timing.appendChild(el("span", null, `⏱️ Sent ${notice(c)}`));
+    if (OPEN_CLOCK.includes(c.status)) {
+      const clock = el("span", "clock");
+      clock.dataset.start = shiftStart(c).toISOString();
+      timing.appendChild(clock);
+    }
+    box.appendChild(timing);
 
     const shift = el("div", "shift");
     const cal = el("div", "cal");
@@ -214,6 +272,11 @@
       box.appendChild(el("div", "label", `In ${displayName(c.worker)}'s words`));
       box.appendChild(el("blockquote", null, `"${c.message}"`));
     }
+    // Their optional "why". Private: it's never put in any message to coworkers.
+    if (c.reason) {
+      box.appendChild(el("div", "label", "Why (only you see this)"));
+      box.appendChild(el("div", "why", c.reason));
+    }
 
     if (c.status === "new") renderPending(box, c);
     else renderFollowUp(box, c);
@@ -242,6 +305,7 @@
     }
 
     const canApprove = c.covers.length > 0 && !!c.draft;
+    if (c.backup) renderBackup(box, c);
     if (!canApprove && c.no_cover_draft) return noCoverForm(box, c, true);
     let draft = null;
     if (canApprove) {
@@ -341,11 +405,14 @@
     if (c.status === "no_cover") {
       box.appendChild(el("div", "label", `Sent to ${displayName(c.worker)} ${stamp(c.note_sent_at)}`));
       box.appendChild(el("div", "sent-text", c.worker_note));
+      if (c.backup) renderBackup(box, c);
       if (!c.draft) return;  // nobody was ever asked
     }
     if (c.status === "covered") {
       box.appendChild(el("div", "covered-box",
         `✅ Covered by ${displayName(c.covered_by)}. Schedule updated ${stamp(c.swap_decided_at)}.`));
+      if (c.backup_note) box.appendChild(el("div", "hint", c.backup_note));
+      if (!c.draft) return;  // covered from the team chat; no coworker message was approved
     }
 
     box.appendChild(el("div", "label", `Message you approved ${stamp(c.decided_at)}`));
@@ -379,7 +446,8 @@
     box.appendChild(list);
     if (c.status === "message_approved" && c.no_cover_draft) {
       box.appendChild(el("div", "label", "Heads up"));
-      box.appendChild(el("div", "problem", "Everyone you asked said they can't. Let the worker know."));
+      box.appendChild(el("div", "problem", "Everyone you asked said they can't. Try a backup option, or let the worker know."));
+      if (c.backup) renderBackup(box, c);
       noCoverForm(box, c, false);
     } else if (c.status === "message_approved") {
       box.appendChild(el("div", "hint", "Send each person their own link. Nothing is texted for you yet. Refresh to see new replies."));
@@ -418,6 +486,141 @@
     }
   }
 
+  // ---------- backup options: the team chat, and people already on shift that day ----------
+  function actionRow(button) {
+    const actions = el("div", "actions");
+    actions.appendChild(button);
+    const err = el("div", "error");
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    return [actions, err];
+  }
+  async function runAction(button, err, url, body) {
+    button.disabled = true;
+    err.hidden = true;
+    try {
+      await post(url, body);
+      await load();
+    } catch (e) {
+      err.textContent = e.message;
+      err.hidden = false;
+      button.disabled = false;
+    }
+  }
+
+  function renderBackup(box, c) {
+    const b = c.backup;
+    const wrap = el("div", "backup");
+    wrap.appendChild(el("h3", null, "🛟 Backup options"));
+    wrap.appendChild(el("div", "hint",
+      "No one passes every rule, so here are other ways to fill it. Posts go to the in-app team chat only. Nothing is texted."));
+
+    // 1. People who tapped "I can help" in the team chat
+    if (b.volunteers.length) {
+      wrap.appendChild(el("div", "label", `Offered to help (${b.volunteers.length})`));
+      const list = el("ul", "options");
+      for (const v of b.volunteers) {
+        const li = el("li");
+        const who = el("div", "who");
+        const t = el("div");
+        t.append(el("b", null, displayName(v.name)), el("small", null, `Offered ${stamp(v.at)}`));
+        who.append(avatar(v.name), t);
+        li.appendChild(who);
+        if (v.blocked) {
+          li.appendChild(el("div", "problem", `Can't take it: ${v.blocked}.`));
+        } else {
+          if (v.warnings.length) {
+            const w = el("ul", "warn-list");
+            v.warnings.forEach((x) => w.appendChild(el("li", null, `⚠️ ${x}`)));
+            li.appendChild(w);
+          } else {
+            li.appendChild(el("div", "ok-line", "✓ Passes every rule"));
+          }
+          const give = el("button", "btn primary",
+            `Give ${displayName(v.name)} the shift${v.warnings.length ? " anyway" : ""}`);
+          give.type = "button";
+          const [actions, err] = actionRow(give);
+          li.append(actions, err);
+          give.addEventListener("click", () => runAction(give, err, "/api/gm/backup/give", { id: c.id, name: v.name }));
+        }
+        list.appendChild(li);
+      }
+      wrap.appendChild(list);
+    }
+
+    // 2. Ask the whole team
+    wrap.appendChild(el("div", "label", "Ask the whole team"));
+    const helpPosts = b.posts.filter((p) => p.kind === "help");
+    if (helpPosts.length) {
+      helpPosts.forEach((p) => {
+        const d = el("div", "posted");
+        d.append(el("b", null, "✓ Posted "), document.createTextNode(`${stamp(p.posted_at)}: "${p.text}"`));
+        wrap.appendChild(d);
+      });
+    } else {
+      const text = el("textarea", "small");
+      text.value = b.help_draft;
+      text.maxLength = 500;
+      text.setAttribute("aria-label", "Post to the whole team");
+      const send = el("button", "btn primary", "Post to team chat");
+      send.type = "button";
+      const [actions, err] = actionRow(send);
+      wrap.append(text, el("div", "hint", "It doesn't say who called out or why."), actions, err);
+      text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+      send.addEventListener("click", () => runAction(send, err, "/api/gm/team/post", { id: c.id, text: text.value }));
+    }
+
+    // 3. Ask someone already working that day to stay late or come in early
+    wrap.appendChild(el("div", "label", "Ask someone on shift that day"));
+    if (!b.on_shift.length) {
+      wrap.appendChild(el("div", "hint", "Nobody else working that day is free right before or after this shift."));
+    }
+    const list = el("ul", "options");
+    for (const o of b.on_shift) {
+      const li = el("li");
+      const who = el("div", "who");
+      const t = el("div");
+      t.append(el("b", null, `${displayName(o.name)} · ${o.kind}`),
+               el("small", null, `Working ${time12(o.own_shift.start)} to ${time12(o.own_shift.end)} (${o.own_shift.position})`));
+      who.append(avatar(o.name), t);
+      li.appendChild(who);
+      if (o.warnings.length) {
+        const w = el("ul", "warn-list");
+        o.warnings.forEach((x) => w.appendChild(el("li", null, `⚠️ ${x}`)));
+        li.appendChild(w);
+      }
+      if (o.said_no) li.appendChild(el("div", "posted", "Said Can't to your first message, but they'll already be there."));
+      const asked = b.posts.filter((p) => p.kind === "ask" && p.to === o.name);
+      if (asked.length) {
+        const d = el("div", "posted");
+        d.append(el("b", null, "✓ Asked "), document.createTextNode(`${stamp(asked[0].posted_at)} in the team chat`));
+        li.appendChild(d);
+      } else {
+        const text = el("textarea", "small");
+        text.value = o.draft;
+        text.maxLength = 500;
+        text.setAttribute("aria-label", `Ask ${displayName(o.name)}`);
+        const send = el("button", "btn secondary", `Ask ${displayName(o.name)} in team chat`);
+        send.type = "button";
+        const [actions, err] = actionRow(send);
+        li.append(text, actions, err);
+        text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+        send.addEventListener("click", () => runAction(send, err, "/api/gm/team/post", { id: c.id, text: text.value, to: o.name }));
+      }
+      list.appendChild(li);
+    }
+    wrap.appendChild(list);
+
+    const open = el("a", "team-link", "Open the team chat →");
+    open.href = "/team";
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    const p = el("div", "status-link");
+    p.appendChild(open);
+    wrap.appendChild(p);
+    box.appendChild(wrap);
+  }
+
   // ---------- load everything ----------
   async function load() {
     let data;
@@ -430,9 +633,14 @@
     const pick = (...statuses) => data.callouts.filter((c) => statuses.includes(c.status));
     const fill = (id, items, emptyText) =>
       $(id).replaceChildren(...(items.length ? items.map(card) : [el("div", "empty", emptyText)]));
-    fill("pending", pick("yes_received", "new"), "Nothing needs you right now. 🎉");
+    // A "no cover" call-out where someone offered help in the team chat needs the GM again.
+    const offered = (c) => c.status === "no_cover" && c.backup && c.backup.volunteers.length > 0;
+    const soonest = (a, b) => shiftStart(a) - shiftStart(b);
+    fill("pending", [...pick("yes_received", "new"), ...data.callouts.filter(offered)].sort(soonest),
+         "Nothing needs you right now. 🎉");
     fill("waiting", pick("message_approved"), "No one to hear back from.");
-    fill("done", pick("covered", "no_cover", "dismissed"), "Nothing finished yet.");
+    fill("done", pick("covered", "no_cover", "dismissed").filter((c) => !offered(c)), "Nothing finished yet.");
+    tick();
   }
 
   $("refresh").addEventListener("click", load);
