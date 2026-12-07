@@ -6,23 +6,25 @@
 <meta name="referrer" content="no-referrer">
 <title>Shift Swapper · Your call-out</title>
 <style>
+  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
   :root {
-    --bg: #fff4e6;
-    --bg-2: #ffe1c7;
+    --bg: #eef4ff;
+    --bg-2: #d6e4ff;
     --card: #ffffff;
-    --text: #2b1d14;
-    --muted: #8a6f5e;
-    --brand: #e8572a;
-    --brand-2: #f59e0b;
+    --text: #0f1d3a;
+    --muted: #5a6b8c;
+    --brand: #2563eb;
+    --brand-2: #0ea5e9;
     --ink-on-brand: #ffffff;
-    --line: #f1d9c4;
-    --ok: #1f9d6b;
-    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+    --line: #d5e1f5;
+    --ok: #0f9d74;
+    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
-      --brand: #ff7a4d; --brand-2: #fbbf24; --line: #4a382c; --ok: #3ccf96;
+      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
+      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399;
       --shadow: 0 6px 20px rgba(0, 0, 0, .35);
     }
   }
@@ -32,12 +34,13 @@
     background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
                 radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
     color: var(--text);
-    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
   }
   main { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
+    color: #fff;
     flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
     background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
     transform: rotate(-6deg);
@@ -47,7 +50,7 @@
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
   .state { text-align: center; padding: 4px 0 6px; }
-  .state .big { font-size: 42px; line-height: 1; margin-bottom: 6px; }
+  .state .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 6px; }
   .state h2 { margin: 0 0 4px; font-size: 1.2rem; }
   .state p { margin: 0; color: var(--muted); }
 
@@ -80,7 +83,7 @@
 <body>
 <main>
   <header>
-    <div class="logo" aria-hidden="true">☕</div>
+    <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
       <h1>Shift Swapper</h1>
       <p>Where your call-out stands.</p>
@@ -94,7 +97,9 @@
   <p class="note">Demo with made-up (synthetic) staff. Save this link: it's just for you. Nothing changes on the schedule until your GM approves it.</p>
 </main>
 
+<script src="/assets/ui.js"></script>
 <script>
+  const bigIcon = (name) => { const b = document.createElement("div"); b.className = "big"; b.appendChild(UI.icon(name)); return b; };
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
   const code = location.pathname.split("/").pop();
   const box = document.getElementById("box");
@@ -129,19 +134,19 @@
   function stateFor(st) {
     switch (st.status) {
       case "new":
-        return ["📨", "Your GM has it", "You're still on the schedule for now."];
+        return ["inbox", "Your GM has it", "You're still on the schedule for now."];
       case "message_approved":
-        return ["🙋", `Your GM asked ${people(st.asked)}`, "Waiting to hear back. You're still on the schedule for now."];
+        return ["hand", `Your GM asked ${people(st.asked)}`, "Waiting to hear back. You're still on the schedule for now."];
       case "yes_received":
-        return ["🙌", "Someone said yes", "Your GM is confirming. You're still on the schedule until then."];
+        return ["thumbs-up", "Someone said yes", "Your GM is confirming. You're still on the schedule until then."];
       case "covered":
-        return ["✅", `${displayName(st.covered_by)} is covering`, "You're off this shift. Enjoy the time!"];
+        return ["check-circle", `${displayName(st.covered_by)} is covering`, "You're off this shift. Enjoy the time!"];
       case "no_cover":
-        return ["😕", "No one could cover", "You're still on the schedule for this shift."];
+        return ["frown", "No one could cover", "You're still on the schedule for this shift."];
       case "dismissed":
-        return ["📁", "Your GM closed this request", "You're still on the schedule for this shift."];
+        return ["folder", "Your GM closed this request", "You're still on the schedule for this shift."];
       default:
-        return ["🤔", "Status unknown", "Ask your GM."];
+        return ["help", "Status unknown", "Ask your GM."];
     }
   }
 
@@ -161,9 +166,9 @@
   }
 
   function render(st) {
-    const [emoji, title, text] = stateFor(st);
+    const [icon, title, text] = stateFor(st);
     const head = el("div", "state");
-    head.append(el("div", "big", emoji), el("h2", null, title), el("p", null, text));
+    head.append(bigIcon(icon), el("h2", null, title), el("p", null, text));
     box.replaceChildren(head, shiftCard(st.shift));
 
     if (st.gm_note) box.append(el("div", "label", "From your GM"), el("div", "gm-msg", st.gm_note));
@@ -186,7 +191,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
         const head = el("div", "state");
-        head.append(el("div", "big", "🤔"), el("h2", null, "Hmm"),
+        head.append(bigIcon("help"), el("h2", null, "Hmm"),
                     el("p", null, data.error || "This link isn't valid. Ask your GM for a new one."));
         return box.replaceChildren(head);
       }

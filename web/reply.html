@@ -6,23 +6,25 @@
 <meta name="referrer" content="no-referrer">
 <title>Shift Swapper · Can you cover?</title>
 <style>
+  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
   :root {
-    --bg: #fff4e6;
-    --bg-2: #ffe1c7;
+    --bg: #eef4ff;
+    --bg-2: #d6e4ff;
     --card: #ffffff;
-    --text: #2b1d14;
-    --muted: #8a6f5e;
-    --brand: #e8572a;
-    --brand-2: #f59e0b;
+    --text: #0f1d3a;
+    --muted: #5a6b8c;
+    --brand: #2563eb;
+    --brand-2: #0ea5e9;
     --ink-on-brand: #ffffff;
-    --line: #f1d9c4;
-    --ok: #1f9d6b;
-    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+    --line: #d5e1f5;
+    --ok: #0f9d74;
+    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
-      --brand: #ff7a4d; --brand-2: #fbbf24; --line: #4a382c; --ok: #3ccf96;
+      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
+      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399;
       --shadow: 0 6px 20px rgba(0, 0, 0, .35);
     }
   }
@@ -32,12 +34,13 @@
     background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
                 radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
     color: var(--text);
-    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
   }
   main { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
+    color: #fff;
     flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
     background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
     transform: rotate(-6deg);
@@ -65,10 +68,10 @@
   .btn.no { color: var(--muted); background: transparent; border-color: var(--line); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
-  .error { color: #c2410c; font-weight: 600; margin-top: 12px; }
+  .error { color: #dc2626; font-weight: 600; margin-top: 12px; }
 
   .done { text-align: center; }
-  .done .big { font-size: 42px; line-height: 1; margin-bottom: 6px; animation: bounce .6s ease-out; }
+  .done .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 6px; animation: bounce .6s ease-out; }
   @keyframes bounce { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
   [hidden] { display: none !important; }
@@ -78,7 +81,7 @@
 <body>
 <main>
   <header>
-    <div class="logo" aria-hidden="true">☕</div>
+    <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
       <h1>Shift Swapper</h1>
       <p>Your GM is looking for cover.</p>
@@ -92,7 +95,9 @@
   <p class="note">Demo with made-up (synthetic) staff. This link is just for you. Nothing changes on the schedule until your GM approves it.</p>
 </main>
 
+<script src="/assets/ui.js"></script>
 <script>
+  const bigIcon = (name) => { const b = document.createElement("div"); b.className = "big"; b.appendChild(UI.icon(name)); return b; };
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
   const code = location.pathname.split("/").pop();
   const box = document.getElementById("box");
@@ -121,9 +126,9 @@
     return card;
   }
 
-  function done(emoji, title, text, shift) {
+  function done(icon, title, text, shift) {
     const d = el("div", "done");
-    d.append(el("div", "big", emoji), el("h2", null, title), el("p", null, text));
+    d.append(bigIcon(icon), el("h2", null, title), el("p", null, text));
     box.replaceChildren(d);
     if (shift) box.appendChild(shiftCard(shift));
   }
@@ -131,13 +136,13 @@
   // Which screen to show, from what the server says about this link.
   function render(r) {
     const first = displayName(r.coworker).split(" ")[0];
-    if (r.covered_by_you) return done("🎉", "You're on!", "Your GM approved it. This shift is yours now.", r.shift);
-    if (r.closed) return done("👍", "All set", r.closed, r.shift);
+    if (r.covered_by_you) return done("sparkle", "You're on!", "Your GM approved it. This shift is yours now.", r.shift);
+    if (r.closed) return done("thumbs-up", "All set", r.closed, r.shift);
     if (r.answer === "yes" && r.gm_decision === "denied")
-      return done("🙏", "Thanks anyway", "Your GM went another way this time. You're not on this shift.", r.shift);
+      return done("hand", "Thanks anyway", "Your GM went another way this time. You're not on this shift.", r.shift);
     if (r.answer === "yes")
-      return done("🙌", `Thanks, ${first}!`, "Your GM will confirm before the schedule changes. You're not on it until then.", r.shift);
-    if (r.answer === "no") return done("👌", "No problem", "Thanks for letting your GM know.", r.shift);
+      return done("thumbs-up", `Thanks, ${first}!`, "Your GM will confirm before the schedule changes. You're not on it until then.", r.shift);
+    if (r.answer === "no") return done("check-circle", "No problem", "Thanks for letting your GM know.", r.shift);
 
     box.replaceChildren(
       el("h2", null, `Hi ${first}! Can you cover this shift?`),
@@ -180,10 +185,10 @@
     try {
       const res = await fetch(`/api/reply/${code}`);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return done("🤔", "Hmm", data.error || "This link isn't valid. Ask your GM for a new one.");
+      if (!res.ok || !data.ok) return done("help", "Hmm", data.error || "This link isn't valid. Ask your GM for a new one.");
       render(data.reply);
     } catch (e) {
-      done("📡", "Can't connect", "Couldn't reach the server. Try again in a moment.");
+      done("wifi-off", "Can't connect", "Couldn't reach the server. Try again in a moment.");
     }
   }
   load();

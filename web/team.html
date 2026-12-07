@@ -5,15 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shift Swapper · Team chat</title>
 <style>
+  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
   :root {
-    --bg: #fff4e6; --bg-2: #ffe1c7; --card: #ffffff; --text: #2b1d14; --muted: #8a6f5e;
-    --brand: #e8572a; --brand-2: #f59e0b; --ink-on-brand: #ffffff; --line: #f1d9c4; --ok: #1f9d6b;
-    --gm: #fff7e0; --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+    --bg: #eef4ff; --bg-2: #d6e4ff; --card: #ffffff; --text: #0f1d3a; --muted: #5a6b8c;
+    --brand: #2563eb; --brand-2: #0ea5e9; --ink-on-brand: #ffffff; --line: #d5e1f5; --ok: #0f9d74;
+    --gm: #e8f0ff; --shadow: 0 6px 20px rgba(30, 64, 140, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
-      --brand: #ff7a4d; --brand-2: #fbbf24; --line: #4a382c; --ok: #3ccf96; --gm: #3a2a14;
+      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
+      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399; --gm: #16264a;
       --shadow: 0 6px 20px rgba(0, 0, 0, .35);
     }
   }
@@ -23,11 +25,12 @@
     background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
                 radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
     color: var(--text);
-    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
   }
   main { max-width: 520px; margin: 0 auto; padding: 20px 16px 140px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
+    color: #fff;
     flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
     background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); transform: rotate(-6deg);
   }
@@ -64,7 +67,7 @@
           background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); }
   .help:disabled { opacity: .5; cursor: default; }
   .offer-line { align-self: center; font-size: .85rem; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
-  .error { color: #c2410c; font-weight: 600; font-size: .85rem; margin-top: 6px; }
+  .error { color: #dc2626; font-weight: 600; font-size: .85rem; margin-top: 6px; }
   .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 18px; padding: 18px; color: var(--muted); text-align: center; }
 
   .composer { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
@@ -80,7 +83,7 @@
 <body>
 <main>
   <header>
-    <div class="logo" aria-hidden="true">💬</div>
+    <div class="logo" aria-hidden="true"><i data-icon="chat"></i></div>
     <div>
       <h1>Team chat</h1>
       <p id="sub">Everyone at the café, in one place.</p>
@@ -89,7 +92,7 @@
   </header>
 
   <section id="pick" class="panel">
-    <h2>Who's this? 👋</h2>
+    <h2>Who's this?</h2>
     <p>Tap your name to join the team chat.</p>
     <div id="people" class="people"></div>
   </section>
@@ -103,18 +106,17 @@
 <div id="composer" class="composer" hidden>
   <form id="form">
     <textarea id="text" rows="1" maxlength="500" aria-label="Message the team" placeholder="Message the team"></textarea>
-    <button id="send" class="send" type="submit" aria-label="Send" disabled>➤</button>
+    <button id="send" class="send" type="submit" aria-label="Send" disabled><i data-icon="send"></i></button>
   </form>
 </div>
 
+<script src="/assets/ui.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
-  const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
   let me = null;
   let lastCount = -1;
 
   const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
-  const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
   const stamp = (iso) => iso ? new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -122,12 +124,7 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function avatar(name) {
-    const a = el("div", "avatar", name === "GM" ? "GM" : displayName(name).charAt(0).toUpperCase());
-    a.style.background = name === "GM" ? "#2b1d14" : colorFor(name);
-    a.setAttribute("aria-hidden", "true");
-    return a;
-  }
+  const avatar = (name) => UI.avatar(name);
   async function post(url, body) {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({ ok: false, error: "Something went wrong. Try again." }));
@@ -138,7 +135,8 @@
   // ---------- one message ----------
   function render(p) {
     if (p.kind === "volunteer") {
-      return el("div", "offer-line", `🙋 ${displayName(p.author)} offered to help · ${stamp(p.posted_at)}`);
+      // Only your own offer comes back from the server. Nobody else sees who offered.
+      return UI.withIcon(el("div", "offer-line"), "lock", p.text);
     }
     const mine = me && p.author === me;
     const row = el("div", "row" + (mine ? " me" : ""));
@@ -148,14 +146,12 @@
     bubble.append(meta, el("p", null, p.text));
 
     if (p.kind === "help" || p.kind === "ask") {
-      if (p.volunteers.length) {
-        bubble.appendChild(el("div", "offers", `Offered: ${p.volunteers.map(displayName).join(", ")}`));
-      }
       if (!p.open) {
-        bubble.appendChild(el("div", "closed", p.covered_by ? `✅ Covered by ${displayName(p.covered_by)}` : "Closed"));
+        bubble.appendChild(UI.withIcon(el("div", "closed"), "check-circle",
+          p.covered_by ? `Covered by ${displayName(p.covered_by)}` : "Closed"));
       } else if (me) {
-        const already = p.volunteers.includes(me);
-        const btn = el("button", "help", already ? "✓ You offered" : "🙋 I can help");
+        const already = p.you_offered;
+        const btn = UI.withIcon(el("button", "help"), already ? "check" : "hand", already ? "You offered" : "I can help");
         btn.type = "button";
         btn.disabled = already;
         const err = el("div", "error");
@@ -179,7 +175,7 @@
   async function load(scroll) {
     let data;
     try {
-      data = await (await fetch("/api/team")).json();
+      data = await (await fetch("/api/team" + (me ? "?me=" + encodeURIComponent(me) : ""))).json();
     } catch (e) {
       $("feed").replaceChildren(el("div", "empty", "Couldn't load the team chat. Is the server running?"));
       return;
@@ -196,7 +192,7 @@
     }
     if (!me) return;
     $("feed").replaceChildren(...(data.posts.length ? data.posts.map(render)
-      : [el("div", "empty", "No messages yet. Say hi! 👋")]));
+      : [el("div", "empty", "No messages yet. Say hi!")]));
     if (scroll || data.posts.length !== lastCount) window.scrollTo({ top: document.body.scrollHeight });
     lastCount = data.posts.length;
   }

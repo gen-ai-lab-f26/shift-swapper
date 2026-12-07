@@ -5,26 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shift Swapper</title>
 <style>
+  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
   :root {
-    --bg: #fff4e6;
-    --bg-2: #ffe1c7;
+    --bg: #eef4ff;
+    --bg-2: #d6e4ff;
     --card: #ffffff;
-    --text: #2b1d14;
-    --muted: #8a6f5e;
-    --brand: #e8572a;
-    --brand-2: #f59e0b;
+    --text: #0f1d3a;
+    --muted: #5a6b8c;
+    --brand: #2563eb;
+    --brand-2: #0ea5e9;
     --ink-on-brand: #ffffff;
     --bot: #ffffff;
-    --me: #e8572a;
-    --line: #f1d9c4;
-    --ok: #1f9d6b;
-    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+    --me: #2563eb;
+    --line: #d5e1f5;
+    --ok: #0f9d74;
+    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
-      --brand: #ff7a4d; --brand-2: #fbbf24; --bot: #33271f; --me: #ff7a4d; --line: #4a382c;
-      --ok: #3ccf96; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
+      --brand: #60a5fa; --brand-2: #38bdf8; --bot: #1a2846; --me: #3b82f6; --line: #26375a;
+      --ok: #34d399; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
     }
   }
   * { box-sizing: border-box; }
@@ -33,12 +35,13 @@
     background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
                 radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
     color: var(--text);
-    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
   }
   main { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
+    color: #fff;
     width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
     background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
     transform: rotate(-6deg);
@@ -101,9 +104,12 @@
   .chip:hover, .chip:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
   .chip:disabled { opacity: .5; cursor: default; background: transparent; color: var(--brand); }
   a.chip { text-decoration: none; display: inline-block; }
+  .chip.suggested { background: var(--brand); color: var(--ink-on-brand); }
+  .read-by { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: .75rem; font-weight: 700; color: var(--muted); }
+  .read-by.ai { color: var(--brand); }
 
   .done { text-align: center; }
-  .done .big { font-size: 42px; line-height: 1; margin-bottom: 4px; animation: bounce .6s ease-out; }
+  .done .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 4px; animation: bounce .6s ease-out; }
   @keyframes bounce { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
 
   /* Message box pinned to the bottom like a texting app */
@@ -131,7 +137,7 @@
 <body>
 <main>
   <header>
-    <div class="logo" aria-hidden="true">☕</div>
+    <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
       <h1>Shift Swapper</h1>
       <p>Can't make a shift? No stress.</p>
@@ -139,7 +145,7 @@
   </header>
 
   <section id="pick" class="panel">
-    <h2>Hey! Who's this? 👋</h2>
+    <h2>Hey! Who's this?</h2>
     <p>Tap your name to get started.</p>
     <div id="people" class="people"></div>
   </section>
@@ -160,33 +166,30 @@
   <form id="form">
     <textarea id="text" rows="1" maxlength="500" aria-label="Your message"
       placeholder="e.g. so sorry, can't do Sat 2-6"></textarea>
-    <button id="send" class="send" type="submit" aria-label="Send" disabled>➤</button>
+    <button id="send" class="send" type="submit" aria-label="Send" disabled><i data-icon="send"></i></button>
   </form>
 </div>
 
+<script src="/assets/ui.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
-  const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
   let schedule = [];
   let worker = null;
   let lastMessage = "";
+  let lastGuess = "";  // the AI's guess at the "why" (a suggestion only; the worker picks)
   let pendingShift = null;  // the confirmed shift, waiting for the optional "why"
   let whyBox = null;
 
   // ---------- small helpers ----------
   const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
-  const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
   }
-  function avatar(e, name) {
-    e.textContent = displayName(name).charAt(0).toUpperCase();
-    e.style.background = colorFor(name);
-  }
+  const avatar = (e, name) => UI.paintAvatar(e, name);
   function time12(hhmm) {
     let [h, m] = hhmm.split(":").map(Number);
     return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
@@ -229,6 +232,10 @@
     b.addEventListener("click", () => onPick(s, b));
     return b;
   }
+  function iconChip(icon, label, onClick) {
+    const c = chip("", onClick);
+    return UI.withIcon(c, icon, label);
+  }
   function chip(label, onClick) {
     const c = el("button", "chip", label);
     c.type = "button";
@@ -263,8 +270,7 @@
     $("pick").hidden = true;
     $("chat").hidden = false;
     $("composer").hidden = false;
-    say("bot", `Hi ${displayName(name)}! 👋 Which shift can't you make?`,
-            "Just tell me in your own words, like you'd text your GM.");
+    say("bot", `Hi ${displayName(name)}! Which shift can't you make?`);
     $("text").focus();
   }
 
@@ -312,13 +318,15 @@
       return botSays("Hmm, I couldn't reach the server. Check your connection and try again.");
     }
     if (!r.ok) return botSays(r.error);
-    reply(r);
+    lastGuess = r.reason_guess || "";
+    const shown = await reply(r);
+    if (shown) shown.appendChild(readBy(r.read_by));
   });
 
   // ---------- step 3: show what was understood, and ALWAYS ask to confirm ----------
   async function reply(r) {
     if (!r.shifts.length) {
-      return botSays("I don't see any shifts for you this week, so there's nothing to call out of. 🙂");
+      return botSays("I don't see any shifts for you this week, so there's nothing to call out of.");
     }
     if (r.status === "one_match") {
       const box = el("div");
@@ -349,6 +357,13 @@
     return botSays("Got it. Which shift is it? Tap one, or tell me the day and time.", box);
   }
 
+  // Small tag under the bot's answer: did the AI read the message, or the plain rules?
+  function readBy(by) {
+    const t = el("div", "read-by" + (by === "ai" ? " ai" : ""));
+    return by === "ai" ? UI.withIcon(t, "sparkle", "Read by AI. Tap to confirm.")
+                       : UI.withIcon(t, "info", "Read by the app's rules");
+  }
+
   function showAll() {
     const mine = schedule.filter((s) => s.worker === worker)
       .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
@@ -358,20 +373,25 @@
   }
 
   // ---------- step 4: the optional "why" (only the GM sees it) ----------
-  const WHY = [["🤒", "Sick"], ["👨‍👩‍👧", "Family"], ["🚗", "Car or transit"], ["📚", "School"]];
+  const WHY = [["thermometer", "Sick"], ["home", "Family"], ["car", "Car or transit"], ["book", "School"]];
   async function confirm(s, button) {
     lockButtons(button.closest(".msg"));
     say("me", `That's the one: ${describe(s)}`);
     pendingShift = s;
     whyBox = el("div", "chips");
-    WHY.forEach(([emoji, label]) => whyBox.appendChild(chip(`${emoji} ${label}`, () => {
-      lockButtons(whyBox);
-      say("me", `${emoji} ${label}`);
-      sendCallout(label);
-    })));
+    WHY.forEach(([icon, label]) => {
+      const c = iconChip(icon, label, () => {
+        lockButtons(whyBox);
+        say("me", label);
+        sendCallout(label);
+      });
+      if (label === lastGuess) c.classList.add("suggested");  // the AI's guess, highlighted
+      whyBox.appendChild(c);
+    });
     whyBox.appendChild(chip("Skip", () => { lockButtons(whyBox); say("me", "I'd rather not say"); sendCallout(""); }));
     botSays("Got it. Want to tell your GM why? Only your GM sees this, never your coworkers.",
-            "Tap one, or type it in your own words.", whyBox);
+            lastGuess ? `It sounds like "${lastGuess}". Tap it to send, or pick another.`
+                      : "Tap one, or type it in your own words.", whyBox);
     $("text").focus();
   }
 
@@ -392,13 +412,13 @@
     }
     if (!out.ok) return botSays(out.error);
     const done = el("div", "done");
-    done.appendChild(el("div", "big", "🎉"));
+    done.appendChild(el("div", "big")).appendChild(UI.icon("check-circle"));
     done.appendChild(el("p", null, "")).appendChild(el("b", null, "Sent to your GM!"));
     done.appendChild(el("p", null, "They'll look for someone to cover. You're still on the schedule until they confirm. Check your status link to see how it's going."));
     const more = el("div", "chips");
     if (out.callout.status_code) {
       // The worker's own status link. Nothing is texted, so they need to keep this.
-      const track = el("a", "chip", "Check on it →");
+      const track = UI.withIcon(el("a", "chip"), "arrow-right", "Check on it");
       track.href = `/status/${out.callout.status_code}`;
       more.appendChild(track);
     }

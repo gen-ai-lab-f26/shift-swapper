@@ -5,25 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shift Swapper · GM</title>
 <style>
+  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
   :root {
-    --bg: #fff4e6;
-    --bg-2: #ffe1c7;
+    --bg: #eef4ff;
+    --bg-2: #d6e4ff;
     --card: #ffffff;
-    --text: #2b1d14;
-    --muted: #8a6f5e;
-    --brand: #e8572a;
-    --brand-2: #f59e0b;
+    --text: #0f1d3a;
+    --muted: #5a6b8c;
+    --brand: #2563eb;
+    --brand-2: #0ea5e9;
     --ink-on-brand: #ffffff;
-    --line: #f1d9c4;
-    --ok: #1f9d6b;
+    --line: #d5e1f5;
+    --ok: #0f9d74;
     --warn: #b45309;
     --warn-bg: #fff7e0;
-    --shadow: 0 6px 20px rgba(120, 60, 20, .12);
+    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1d1511; --bg-2: #2a1d16; --card: #2c211b; --text: #fbeee3; --muted: #c4a894;
-      --brand: #ff7a4d; --brand-2: #fbbf24; --line: #4a382c; --ok: #3ccf96;
+      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
+      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399;
       --warn: #fbbf24; --warn-bg: #3a2a14; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
     }
   }
@@ -33,12 +35,13 @@
     background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
                 radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
     color: var(--text);
-    font: 16px/1.45 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
   }
   main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
+    color: #fff;
     flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
     background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
     transform: rotate(-6deg);
@@ -46,6 +49,10 @@
   header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
   header p { margin: 0; color: var(--muted); font-size: .9rem; }
   .refresh { margin-left: auto; font: inherit; font-size: .9rem; color: var(--brand); background: var(--card); border: 2px solid var(--brand); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 18px; padding: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); width: fit-content; max-width: 100%; }
+  .tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; }
+  .tabs a:hover, .tabs a:focus-visible { color: var(--brand); outline: none; }
+  .tabs a[aria-current="page"] { background: var(--brand); color: var(--ink-on-brand); }
   .refresh:hover, .refresh:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
 
   h2.section { font-size: 1rem; margin: 26px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -57,6 +64,7 @@
   .top b { display: block; }
   .top small { color: var(--muted); }
   .badge { margin-left: auto; flex: none; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--bg); color: var(--muted); }
+  .ai-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; text-transform: none; letter-spacing: 0; color: var(--brand); }
   .badge.new { background: var(--brand); color: var(--ink-on-brand); }
   .badge.message_approved { background: var(--bg-2); color: var(--text); }
   .badge.yes_received { background: var(--brand); color: var(--ink-on-brand); }
@@ -91,7 +99,7 @@
   .btn.secondary { color: var(--muted); background: transparent; border-color: var(--line); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
-  .error { color: #c2410c; font-weight: 600; margin-top: 10px; }
+  .error { color: #dc2626; font-weight: 600; margin-top: 10px; }
   .sent-text { white-space: pre-wrap; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
 
   .replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -126,7 +134,7 @@
   .options .who { display: flex; align-items: center; gap: 10px; }
   .options .who > .avatar { width: 32px; height: 32px; font-size: .85rem; }
   .options .who small { display: block; color: var(--muted); font-size: .85rem; }
-  .warn-list { margin: 6px 0 0; padding-left: 18px; color: var(--warn); font-size: .85rem; }
+  .warn-list { margin: 6px 0 0; padding-left: 0; list-style: none; color: var(--warn); font-size: .85rem; }
   .ok-line { margin-top: 6px; color: var(--ok); font-size: .85rem; font-weight: 600; }
   textarea.small { min-height: 96px; margin-top: 8px; }
   .posted { margin-top: 6px; font-size: .85rem; color: var(--muted); }
@@ -137,13 +145,18 @@
 <body>
 <main>
   <header>
-    <div class="logo" aria-hidden="true">☕</div>
+    <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
       <h1>Shift Swapper · GM</h1>
       <p>Call-outs that need you, with coworkers who can cover.</p>
     </div>
-    <button id="refresh" class="refresh" type="button">Refresh</button>
+    <button id="refresh" class="refresh" type="button"><i data-icon="refresh"></i> Refresh</button>
   </header>
+  <nav class="tabs" aria-label="GM pages">
+    <a href="/gm" aria-current="page"><i data-icon="inbox"></i> Call-outs</a>
+    <a href="/gm/staff"><i data-icon="calendar"></i> Staff &amp; schedule</a>
+    <a href="/team" target="_blank" rel="noopener noreferrer"><i data-icon="chat"></i> Team chat</a>
+  </nav>
 
   <h2 class="section">Needs you</h2>
   <div id="pending" aria-live="polite"></div>
@@ -157,10 +170,10 @@
   <p class="note"><a href="/team" target="_blank" rel="noopener noreferrer">Open the team chat</a> · Demo with made-up (synthetic) staff. Nothing is texted: share each coworker's link yourself. The schedule only changes when you approve a swap.</p>
 </main>
 
+<script src="/assets/ui.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
-  const COLORS = ["#e8572a", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6", "#ef4444", "#6366f1", "#84cc16"];
   const STATUS_LABEL = { new: "Needs you", message_approved: "Waiting for replies", yes_received: "Someone said YES",
                          covered: "Covered", no_cover: "No cover found", dismissed: "Dismissed" };
   const ANSWER_LABEL = { waiting: "Waiting", yes: "YES", no: "Can't", approved: "Approved", denied: "Denied" };
@@ -168,19 +181,20 @@
 
   // ---------- small helpers (same look as the staff page) ----------
   const displayName = (n) => n.replace(/\s*\(synthetic\)\s*$/i, "");
-  const colorFor = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  // "Written by AI" next to a label, so the GM knows to read the draft before approving.
+  function aiTag() { return UI.withIcon(el("span", "ai-tag"), "sparkle", "Written by AI"); }
+  function aiLabel(text, by) {
+    const l = el("div", "label", text);
+    if (by === "ai") l.appendChild(aiTag());
+    return l;
+  }
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
   }
-  function avatar(name, cls = "avatar") {
-    const a = el("div", cls, displayName(name).charAt(0).toUpperCase());
-    a.style.background = colorFor(name);
-    a.setAttribute("aria-hidden", "true");
-    return a;
-  }
+  const avatar = (name, cls = "avatar") => UI.avatar(name, cls);
   function time12(hhmm) {
     let [h, m] = hhmm.split(":").map(Number);
     return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "PM" : "AM"}`;
@@ -231,7 +245,7 @@
 
     // How much notice the worker gave, and (while it's still open) a live countdown to the shift.
     const timing = el("div", "timing");
-    timing.appendChild(el("span", null, `⏱️ Sent ${notice(c)}`));
+    timing.appendChild(UI.withIcon(el("span"), "clock", `Sent ${notice(c)}`));
     if (OPEN_CLOCK.includes(c.status)) {
       const clock = el("span", "clock");
       clock.dataset.start = shiftStart(c).toISOString();
@@ -309,13 +323,15 @@
     if (!canApprove && c.no_cover_draft) return noCoverForm(box, c, true);
     let draft = null;
     if (canApprove) {
-      box.appendChild(el("div", "label", "Message to send them"));
+      box.appendChild(aiLabel("Message to send them", c.draft_by));
       draft = el("textarea");
       draft.value = c.draft;
       draft.maxLength = 1000;
       draft.setAttribute("aria-label", `Message to ${c.covers.map((p) => displayName(p.name)).join(", ")}`);
       box.appendChild(draft);
-      box.appendChild(el("div", "hint", "Edit it however you like. Nothing goes out until you approve it."));
+      box.appendChild(el("div", "hint", c.draft_by === "ai"
+        ? "The AI wrote this from the shift details only (it never sees the why). Check it and edit it however you like. Nothing goes out until you approve it."
+        : "Edit it however you like. Nothing goes out until you approve it."));
     }
 
     const actions = el("div", "actions");
@@ -409,8 +425,8 @@
       if (!c.draft) return;  // nobody was ever asked
     }
     if (c.status === "covered") {
-      box.appendChild(el("div", "covered-box",
-        `✅ Covered by ${displayName(c.covered_by)}. Schedule updated ${stamp(c.swap_decided_at)}.`));
+      box.appendChild(UI.withIcon(el("div", "covered-box"), "check-circle",
+        `Covered by ${displayName(c.covered_by)}. Schedule updated ${stamp(c.swap_decided_at)}.`));
       if (c.backup_note) box.appendChild(el("div", "hint", c.backup_note));
       if (!c.draft) return;  // covered from the team chat; no coworker message was approved
     }
@@ -511,7 +527,7 @@
   function renderBackup(box, c) {
     const b = c.backup;
     const wrap = el("div", "backup");
-    wrap.appendChild(el("h3", null, "🛟 Backup options"));
+    wrap.appendChild(UI.withIcon(el("h3"), "lifebuoy", "Backup options"));
     wrap.appendChild(el("div", "hint",
       "No one passes every rule, so here are other ways to fill it. Posts go to the in-app team chat only. Nothing is texted."));
 
@@ -531,10 +547,10 @@
         } else {
           if (v.warnings.length) {
             const w = el("ul", "warn-list");
-            v.warnings.forEach((x) => w.appendChild(el("li", null, `⚠️ ${x}`)));
+            v.warnings.forEach((x) => w.appendChild(UI.withIcon(el("li"), "alert", x)));
             li.appendChild(w);
           } else {
-            li.appendChild(el("div", "ok-line", "✓ Passes every rule"));
+            li.appendChild(UI.withIcon(el("div", "ok-line"), "check", "Passes every rule"));
           }
           const give = el("button", "btn primary",
             `Give ${displayName(v.name)} the shift${v.warnings.length ? " anyway" : ""}`);
@@ -554,7 +570,7 @@
     if (helpPosts.length) {
       helpPosts.forEach((p) => {
         const d = el("div", "posted");
-        d.append(el("b", null, "✓ Posted "), document.createTextNode(`${stamp(p.posted_at)}: "${p.text}"`));
+        d.append(UI.withIcon(el("b"), "check", "Posted "), document.createTextNode(`${stamp(p.posted_at)}: "${p.text}"`));
         wrap.appendChild(d);
       });
     } else {
@@ -565,6 +581,7 @@
       const send = el("button", "btn primary", "Post to team chat");
       send.type = "button";
       const [actions, err] = actionRow(send);
+      if (b.help_draft_by === "ai") wrap.lastChild.appendChild(aiTag());
       wrap.append(text, el("div", "hint", "It doesn't say who called out or why."), actions, err);
       text.addEventListener("input", () => (send.disabled = !text.value.trim()));
       send.addEventListener("click", () => runAction(send, err, "/api/gm/team/post", { id: c.id, text: text.value }));
@@ -586,14 +603,14 @@
       li.appendChild(who);
       if (o.warnings.length) {
         const w = el("ul", "warn-list");
-        o.warnings.forEach((x) => w.appendChild(el("li", null, `⚠️ ${x}`)));
+        o.warnings.forEach((x) => w.appendChild(UI.withIcon(el("li"), "alert", x)));
         li.appendChild(w);
       }
       if (o.said_no) li.appendChild(el("div", "posted", "Said Can't to your first message, but they'll already be there."));
       const asked = b.posts.filter((p) => p.kind === "ask" && p.to === o.name);
       if (asked.length) {
         const d = el("div", "posted");
-        d.append(el("b", null, "✓ Asked "), document.createTextNode(`${stamp(asked[0].posted_at)} in the team chat`));
+        d.append(UI.withIcon(el("b"), "check", "Asked "), document.createTextNode(`${stamp(asked[0].posted_at)} in the team chat`));
         li.appendChild(d);
       } else {
         const text = el("textarea", "small");
@@ -611,7 +628,7 @@
     }
     wrap.appendChild(list);
 
-    const open = el("a", "team-link", "Open the team chat →");
+    const open = UI.withIcon(el("a", "team-link"), "chat", "Open the team chat");
     open.href = "/team";
     open.target = "_blank";
     open.rel = "noopener noreferrer";
@@ -637,7 +654,7 @@
     const offered = (c) => c.status === "no_cover" && c.backup && c.backup.volunteers.length > 0;
     const soonest = (a, b) => shiftStart(a) - shiftStart(b);
     fill("pending", [...pick("yes_received", "new"), ...data.callouts.filter(offered)].sort(soonest),
-         "Nothing needs you right now. 🎉");
+         "Nothing needs you right now.");
     fill("waiting", pick("message_approved"), "No one to hear back from.");
     fill("done", pick("covered", "no_cover", "dismissed").filter((c) => !offered(c)), "Nothing finished yet.");
     tick();
