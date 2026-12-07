@@ -106,6 +106,24 @@ Run on 2026-12-05 on Python 3.14 with `python3 check_status.py`, on copies of th
 
 Found while testing in the browser: when nobody qualified, the GM's warning still said "You'll need to find cover yourself," right above the new message to the worker. Changed it to "Let them know below, or find cover yourself." Call-outs saved before this change have no status code, so they have no status link. That's expected.
 
+### Backup options checks: the "why", timing, team chat, stay late / come early (synthetic data)
+
+Run on 2026-12-06 on Python 3.9.25 and 3.13 with `python3 check_backup.py`, on copies of the data in a temporary folder. Then run by hand in a browser (Chromium, through Playwright): Finn called out of Mon 7 AM-1 PM on the staff page and typed "fever since last night, really sorry" as his why. On the GM page the card showed the why, "Sent ... before the shift" and a red "Starts in 1h 30m" badge (page clock set to Mon 5:30 AM). The GM posted to the team chat and asked Chloe to come in early; Chloe tapped **I can help** on `/team`; the GM tapped **Give Chloe the shift anyway**; the card moved to Done and the team chat showed "Covered by Chloe". No console errors. A second run took Ava's Sat 2-6 through three Can'ts and the backup options opened inside the "Waiting for replies" card.
+
+| # | Check | Input | Result | Notes |
+| --- | --- | --- | --- | --- |
+| B1 | The worker's "why" is saved, shown to the GM, and never in messages to others | Finn and Ava, reason "my grandma is in the hospital" | PASS | Still saved after the GM approves. Not found in the coworker draft, the no-cover draft, the team-chat draft, the stay-late/come-early asks, or the coworker's reply page (5 texts checked) |
+| B2 | No one qualifies: the GM gets a team-chat draft and who's on shift that day | Finn, Mon Dec 7 7 AM-1 PM | PASS | Only Chloe (works 1-7 PM) is offered: "Chloe, could you come in at 7 AM instead of 1 PM on Mon Dec 7?" Ava and Ivan work 7-3, so they're left out. The team post doesn't name Finn. Ava's Sat call-out (3 covers) shows no backup options |
+| B3 | Team chat: GM asks everyone and Chloe, staff offer, GM sees who can take it | GM posts twice; Ava and Chloe tap I can help; Ben writes a message | PASS | Ava is shown as blocked ("already working 07:00-15:00 (register) that day"). Chloe's one warning: "only available Mon 12:00-20:00, not the whole shift". The reason never appears in the team chat |
+| B4 | GM gives the shift to a volunteer: exactly one schedule row changes | Give Chloe the shift | PASS | Only `...Finn (synthetic),barista` became `...Chloe (synthetic),barista`. Status covered, Finn's status page says Chloe is covering, the skipped rule is saved on the call-out |
+| B5 | **Meant to break it:** bad posts, offers and hand-offs | 11 tries: posting while covers exist, empty post, asking the worker who called out, a made-up name, offering on your own shift, offering twice, a made-up post, giving to someone who didn't offer, giving to someone working then, offering and giving after it's covered | PASS | All refused (400, 404 or 409). Schedule unchanged |
+| B6 | After everyone asked says Can't, the backup options open | Ava: three Can'ts | PASS | Hidden while replies were still waiting, shown after. On shift that Sat: Jade, Emma |
+| B7 | Backup options still work after the GM sent the "no cover" message | Finn | PASS | Posted, Chloe offered, given, status covered |
+| B8 | The real `data/` files aren't touched by the checks | SHA-256 and file list | PASS | |
+| B9 | Every other check still passes, unchanged | `check_engine.py`, `check_parser.py`, `check_gm.py`, `check_swap.py`, `check_status.py` | PASS | 6/6, 9/9, 9/9, 11/11, 8/8 on Python 3.9.25. None of these files were changed |
+
+Found while testing in the browser: after Chloe offered on the GM's message to her, the all-team post still showed her an **I can help** button, which then said "You already offered". Now a post shows everyone who offered for that call-out, so the button says "✓ You offered". Also, Jade said Can't to the first message but still showed up as someone who could stay late, with no hint. The GM card now says "Said Can't to your first message, but they'll already be there."
+
 ## 3. Outside testers (2–3, no coaching)
 
 *People outside your team. Hand it over, stay quiet, and write down what happens.*
@@ -135,5 +153,8 @@ Found while testing in the browser: when nobody qualified, the GM's warning stil
 - Nobody is told automatically when anything changes. The worker who called out sees it only by opening their status link, and coworkers only by opening theirs.
 - If the worker loses their status link, the GM has to copy it from the GM page and send it again. Nothing is texted.
 - Running the demo really changes `data/schedule.csv`. Reset it with `git checkout -- data/schedule.csv` before running `check_engine.py`.
+- The team chat has no login either. Anyone can pick any name and tap **I can help** for them. Nobody is notified of new posts; they show up when the page refreshes (every 10 seconds).
+- **Give [name] the shift** lets the GM skip availability, max hours and training. It still refuses anyone already working then. Stay late / come early only suggests people whose own shift doesn't overlap the call-out, and hands them the whole call-out shift (not part of it).
+- The countdown uses the computer's clock, and the synthetic week is Dec 7-13, 2026.
 - The drafted message comes from a fixed template, not AI. It always lists the shift, position and covers in the same words.
 - The message reader uses plain rules, not AI. It understands days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". When it can't tell, it asks the worker to pick from their shifts.

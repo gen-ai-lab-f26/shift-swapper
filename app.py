@@ -29,17 +29,20 @@ from gm import (
 from parse_callout import understand
 from swap import answer, approve_swap, deny_swap, reply_view
 from swap_engine import ShiftNotFoundError, find_shift, load_schedule
+import teamchat
 
 PORT = 8000
 PAGE_FILE = Path(__file__).parent / "web" / "staff.html"
 GM_PAGE_FILE = Path(__file__).parent / "web" / "gm.html"
 REPLY_PAGE_FILE = Path(__file__).parent / "web" / "reply.html"
 STATUS_PAGE_FILE = Path(__file__).parent / "web" / "status.html"
+TEAM_PAGE_FILE = Path(__file__).parent / "web" / "team.html"
 # Reply links: /reply/<code>, where code is the random token from swap.create_links().
 REPLY_PATH = re.compile(r"^/(api/)?reply/([A-Za-z0-9_-]{16,64})$")
 # Status links: /status/<code>, the worker's own view of their call-out.
 STATUS_PATH = re.compile(r"^/(api/)?status/([A-Za-z0-9_-]{16,64})$")
 MAX_MESSAGE_LENGTH = 500
+MAX_REASON_LENGTH = 300
 
 
 def already_called_out(shift):
@@ -50,7 +53,7 @@ def already_called_out(shift):
     )
 
 
-def save_callout(shift, message):
+def save_callout(shift, message, reason=""):
     """Add one row to data/callouts.csv (creates the file the first time)."""
     row = {
         "submitted_at": datetime.now().isoformat(timespec="seconds"),
@@ -62,6 +65,7 @@ def save_callout(shift, message):
         "position": shift["position"],
         "message": message,
         "status": STATUS_NEW,  # only the GM page changes this
+        "reason": reason,  # the worker's optional "why", shown only to the GM
     }
     add_callout(row)
     return row
@@ -98,7 +102,11 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/gm":
             self._send(200, GM_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
         elif self.path == "/api/gm/callouts":
-            self._json(200, {"callouts": gm_view()})
+            self._json(200, {"callouts": teamchat.with_backup(gm_view())})
+        elif self.path == "/team":
+            self._send(200, TEAM_PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+        elif self.path == "/api/team":
+            self._json(200, teamchat.team_view())
         else:
             self._send(404, "Not found", "text/plain; charset=utf-8")
 
@@ -117,6 +125,9 @@ class Handler(BaseHTTPRequestHandler):
             self._gm_no_cover()
         elif self.path in ("/api/gm/swap/approve", "/api/gm/swap/deny"):
             self._gm_swap(self.path.rsplit("/", 1)[1])
+        elif self.path in ("/api/gm/team/post", "/api/gm/backup/give", "/api/team/message",
+                           "/api/team/volunteer"):
+            self._team(self.path)
         elif self.path == "/api/understand":
             self._understand()
         elif self.path == "/api/callout":
@@ -148,6 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             worker, date = data["worker"], data["date"]
             start, end = data["start"], data["end"]
             message = " ".join(str(data.get("message", "")).split())[:MAX_MESSAGE_LENGTH]
+            reason = " ".join(str(data.get("reason", "")).split())[:MAX_REASON_LENGTH]
         except (ValueError, KeyError, TypeError):
             self._json(400, {"ok": False, "error": "Please pick your name and a shift."})
             return
@@ -163,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(409, {"ok": False, "error": "You've already called out of this shift. Your GM has it."})
             return
 
-        self._json(200, {"ok": True, "callout": save_callout(shift, message)})
+        self._json(200, {"ok": True, "callout": save_callout(shift, message, reason)})
 
     def _gm_decide(self, action):
         """The GM approves the drafted message or dismisses a call-out. Nothing is sent."""
@@ -219,11 +231,29 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._run(lambda: {"callout": send_no_cover(cid, data.get("text"))})
 
+    def _team(self, path):
+        """Team chat and backup options (teamchat.py). Nothing is texted to anyone."""
+        try:
+            data = self._read_json()
+        except (ValueError, TypeError):
+            self._json(400, {"ok": False, "error": "Something went wrong. Try again."})
+            return
+        if path == "/api/gm/team/post":
+            self._run(lambda: {"post": teamchat.gm_post(str(data.get("id", "")), data.get("text"),
+                                                        str(data.get("to") or ""))})
+        elif path == "/api/gm/backup/give":
+            self._run(lambda: {"callout": teamchat.give_shift(str(data.get("id", "")), str(data.get("name", "")))})
+        elif path == "/api/team/message":
+            self._run(lambda: {"post": teamchat.staff_message(data.get("author"), data.get("text"))})
+        else:
+            self._run(lambda: {"post": teamchat.volunteer(data.get("author"), str(data.get("post", "")))})
+
     def log_message(self, fmt, *args):
         print(f"[{self.log_date_time_string()}] {fmt % args}")
 
 
 if __name__ == "__main__":
     print(f"Staff call-out page: http://localhost:{PORT}")
-    print(f"GM page:             http://localhost:{PORT}/gm   (Ctrl+C to stop)")
+    print(f"GM page:             http://localhost:{PORT}/gm")
+    print(f"Team chat:           http://localhost:{PORT}/team   (Ctrl+C to stop)")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

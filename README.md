@@ -92,6 +92,13 @@ Each confirmed call-out is saved as a row in `data/callouts.csv` (with the worke
 
 **The worker can follow along.** After calling out, the worker taps **Check on it** to open their own status link: "Your GM has it", then "Your GM asked 3 coworkers", "Someone said yes", and finally "Jade is covering". When nobody can cover (or everyone says Can't), the GM page drafts a message to the worker instead. The GM edits it and presses **Send to [name]**, and it shows on the worker's status link. The GM page also has **Copy [name]'s status link** in case the worker loses it.
 
+**When no one can cover: backup options.** After confirming the shift, the worker can tell the GM why (Sick, Family, Car or transit, School, their own words, or Skip). Only the GM sees it. Each GM card shows how much notice the worker gave ("Sent 3h 10m before the shift") and a live "Starts in ..." badge that turns amber under a day and red under 4 hours. When nobody passes every rule, or everyone asked said Can't, the card opens **🛟 Backup options**:
+
+- **Ask the whole team:** posts a drafted request to the in-app team chat at http://localhost:8000/team. It doesn't say who called out or why.
+- **Ask someone on shift that day:** lists people already working that day right before or after the shift, with a ready-made "could you stay until 6 PM?" or "could you come in at 7 AM?" ask, posted to the team chat addressed to them.
+
+On the team chat, staff pick their name, tap **I can help**, or write a message. Whoever offered shows up on the GM card with **Give [name] the shift**. It still refuses anyone already working at that time, but the GM can go past the softer rules (availability, max hours, training), which are shown as warnings first and saved on the call-out. Nothing is texted.
+
 **Reset the demo.** Approving a swap really changes `data/schedule.csv`, and `check_engine.py` expects the original week. To start over:
 
 ```bash
@@ -99,7 +106,7 @@ git checkout -- data/schedule.csv
 ```
 
 ```bash
-rm -f data/callouts.csv data/replies.csv
+rm -f data/callouts.csv data/replies.csv data/team_chat.csv
 ```
 
 **Check the GM page logic.** Runs 9 checks, two of them meant to break it, on a temporary copy of the call-outs:
@@ -118,6 +125,12 @@ python3 check_swap.py
 
 ```bash
 python3 check_status.py
+```
+
+**Check the backup options.** Runs 8 checks on a temporary copy of the data: the worker's "why" stays private, the team chat, asking people on shift, giving a volunteer the shift, and things that must be refused:
+
+```bash
+python3 check_backup.py
 ```
 
 **Check the message reader.** Runs 9 example messages through it, including one meant to break it:
@@ -146,3 +159,6 @@ python3 check_parser.py
 | `web/gm.html` | The GM page itself |
 | `web/reply.html` | The page a coworker sees on their own link |
 | `web/status.html` | The page the worker who called out sees on their status link |
+| `teamchat.py` | Backup options when no one passes every rule: the team chat, asking people on shift that day to stay late or come in early, and giving the shift to someone who offered (through `swap.py`'s one-row change) |
+| `check_backup.py` | Checks the backup options and that the worker's "why" never reaches coworkers |
+| `web/team.html` | The all-staff team chat page (`/team`) |

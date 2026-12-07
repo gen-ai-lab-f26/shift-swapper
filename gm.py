@@ -38,6 +38,7 @@ CALLOUT_FIELDS = [
     "submitted_at", "worker", "date", "day", "start", "end", "position", "message", "status",
     "covers", "draft", "decided_at", "covered_by", "swap_decided_at",
     "status_code", "worker_note", "note_sent_at",
+    "reason", "backup_note",  # added for the backup options (teamchat.py); new columns go last
 ]
 STATUS_NEW = "new"
 STATUS_APPROVED = "message_approved"
