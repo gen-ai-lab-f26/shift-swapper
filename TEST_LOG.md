@@ -207,7 +207,9 @@ Run on 2026-12-07 on Python 3.14, by starting `python3 app.py` and using the pag
 | X2 | Cover reasons use the same 12-hour times as the rest of the page | Ava's Sat 2-6 call-out on the GM page | PASS | Before: "available Sat 14:00-18:00" next to "2 PM to 6 PM". After: "no other shift overlapping 2 PM to 6 PM on Sat", "available Sat 2 PM to 6 PM". Changed in `swap_engine.py` (new `_time12` and `_span` helpers). The same wording also shows in team-chat warnings and the note saved when the GM skips a rule |
 | X3 | Every check still passes after the 12-hour change | All 8 check files | PASS | engine 6/6, gm 9/9, parser 9/9, status 8/8, swap 11/11, backup 8/8, ai 19/19 (live checks skipped, no key), redesign 10/10. `check_backup.py` B3 expected the old "07:00-15:00" wording, so its two expected strings were updated to "7 AM to 3 PM" and "Mon 12 PM to 8 PM" |
 
-Found in X1: after Jade got the shift, the GM card still showed Chloe and Ben as "Waiting". Not fixed yet.
+| X4 | Once a shift is covered, coworkers who never answered say "Not needed", not "Waiting" | Ava's Sat 2-6: message approved, Jade YES, swap approved; Chloe and Ben never answered | PASS | Before: Chloe and Ben showed "Waiting" on the covered card. After: "Not needed". Changed in `web/gm.html` only (the label shown, not the saved data). While a call-out is still open, unanswered coworkers still say "Waiting". All 8 check files still pass (same counts as X3). No console errors |
+
+Found in X1: after Jade got the shift, the GM card still showed Chloe and Ben as "Waiting". Fixed in X4.
 
 ## 3. Outside testers (2–3, no coaching)
 
