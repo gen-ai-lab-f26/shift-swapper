@@ -112,7 +112,7 @@ The AI never picks who covers (that's still `swap_engine.py`'s rules) and it is 
 
 To turn it on, copy `.env.example` to `.env` and put your OpenRouter key in it (`OPENROUTER_API_KEY=sk-or-...`). Never upload `.env`. With no key, everything works exactly as before. `python3 ai_client.py` tells you whether the key is found and makes one test call.
 
-**Check the AI step (break-it checks).** 18 checks with a fake AI that's offline, returns garbage, makes up shifts, obeys a prompt injection, or leaks the why, then 8 checks with the real AI if your key is in `.env` (they say SKIPPED otherwise):
+**Check the AI step (break-it checks).** 19 checks with a fake AI that's offline, returns garbage, makes up shifts, obeys a prompt injection, or leaks the why, then 8 checks with the real AI if your key is in `.env` (they say SKIPPED otherwise):
 
 ```bash
 python3 check_ai.py
