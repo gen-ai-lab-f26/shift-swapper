@@ -32,4 +32,5 @@ out/
 # Call-outs and replies hold workers' own messages: keep them off GitHub
 data/callouts.csv
 data/replies.csv
+data/team_chat.csv
 data/*.csv.tmp
