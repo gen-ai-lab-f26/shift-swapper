@@ -129,6 +129,8 @@
   .options .who { display: flex; align-items: center; gap: 10px; }
   .options .who > .avatar { width: 32px; height: 32px; font-size: .85rem; }
   .options .who small { display: block; color: var(--muted); font-size: .85rem; }
+  .over-hours { margin-top: 8px; }
+  .confirm-over { margin-top: 8px; display: grid; gap: 8px; }
   .warn-list { margin: 6px 0 0; padding-left: 0; list-style: none; color: var(--warn); font-size: .85rem; }
   .ok-line { margin-top: 6px; color: var(--ok); font-size: .85rem; font-weight: 600; }
   textarea.small { min-height: 96px; margin-top: 8px; }
@@ -543,19 +545,44 @@
         if (v.blocked) {
           li.appendChild(el("div", "problem", `Can't take it: ${v.blocked}.`));
         } else {
-          if (v.warnings.length) {
+          if (v.over_hours) {
+            // Over the hour limit: a clear warning, then a second tap to confirm (Maya's test)
+            li.appendChild(UI.withIcon(el("div", "problem over-hours"), "alert",
+              `Over the hour limit: ${displayName(v.name)} ${v.over_hours} hours this week.`));
+          }
+          const others = v.warnings.filter((x) => x !== v.over_hours);
+          if (others.length) {
             const w = el("ul", "warn-list");
-            v.warnings.forEach((x) => w.appendChild(UI.withIcon(el("li"), "alert", x)));
+            others.forEach((x) => w.appendChild(UI.withIcon(el("li"), "alert", x)));
             li.appendChild(w);
-          } else {
+          } else if (!v.over_hours) {
             li.appendChild(UI.withIcon(el("div", "ok-line"), "check", "Passes every rule"));
           }
-          const give = el("button", "btn primary",
+          const give = el("button", v.over_hours ? "btn secondary" : "btn primary",
             `Give ${displayName(v.name)} the shift${v.warnings.length ? " anyway" : ""}`);
           give.type = "button";
           const [actions, err] = actionRow(give);
           li.append(actions, err);
-          give.addEventListener("click", () => runAction(give, err, "/api/gm/backup/give", { id: c.id, name: v.name }));
+          if (!v.over_hours) {
+            give.addEventListener("click", () => runAction(give, err, "/api/gm/backup/give", { id: c.id, name: v.name }));
+          } else {
+            // Step 2: ask "are you sure?" right here before anything changes
+            const confirmBox = el("div", "confirm-over");
+            confirmBox.hidden = true;
+            confirmBox.appendChild(el("div", "problem",
+              `Are you sure? This puts ${displayName(v.name)} over their max weekly hours.`));
+            const yes = el("button", "btn primary", `Yes, give it to ${displayName(v.name)} anyway`);
+            const no = el("button", "btn secondary", "Cancel");
+            yes.type = no.type = "button";
+            const row2 = el("div", "actions");
+            row2.append(yes, no);
+            confirmBox.appendChild(row2);
+            li.appendChild(confirmBox);
+            give.addEventListener("click", () => { confirmBox.hidden = false; give.hidden = true; err.hidden = true; });
+            no.addEventListener("click", () => { confirmBox.hidden = true; give.hidden = false; });
+            yes.addEventListener("click", () =>
+              runAction(yes, err, "/api/gm/backup/give", { id: c.id, name: v.name, confirm_over_hours: true }));
+          }
         }
         list.appendChild(li);
       }
