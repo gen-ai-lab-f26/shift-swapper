@@ -1,4 +1,4 @@
-"""The one place Shift Swapper talks to an AI model (through OpenRouter).
+"""The one place CoverMe talks to an AI model (through OpenRouter).
 
 Python standard library only (urllib), Python 3.9+. No installs.
 
@@ -94,7 +94,7 @@ def _post(body, key, timeout):
         headers={
             "Authorization": "Bearer " + key,
             "Content-Type": "application/json",
-            "X-Title": "Shift Swapper (class project)",
+            "X-Title": "CoverMe (class project)",
         })
     with urllib.request.urlopen(req, timeout=timeout) as res:
         data = json.loads(res.read().decode("utf-8"))

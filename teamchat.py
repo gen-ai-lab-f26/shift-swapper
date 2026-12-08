@@ -229,7 +229,7 @@ def volunteer(author, post_id, path=None, chat_path=CHAT_FILE, staff_path=STAFF_
             raise ChatError("That's your own shift.", status=409)
         if any(c["kind"] == VOLUNTEER and c["callout_id"] == post["callout_id"] and _same_name(c["author"], name)
                for c in chat):
-            raise ChatError("You already offered. Your GM will confirm.", status=409)
+            raise ChatError("You already offered. Your General Manager will confirm.", status=409)
         return _add({"author": name, "kind": VOLUNTEER, "text": "I can help!",
                      "callout_id": post["callout_id"], "reply_to": post_id}, chat_path)
 
@@ -271,7 +271,7 @@ def team_view_for(viewer="", chat_path=CHAT_FILE, callouts_path=None, staff_path
         if p["kind"] == VOLUNTEER:
             if me and _same_name(p["author"], me):
                 posts.append(dict({k: p[k] for k in ("id", "posted_at", "author", "kind", "reply_to")},
-                                  to="", text="You offered to help. Only the GM can see this."))
+                                  to="", text="You offered to help. Only the General Manager can see this."))
             continue
         item = dict(p)
         if p["kind"] in (HELP, ASK):

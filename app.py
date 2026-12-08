@@ -1,4 +1,4 @@
-"""Shift Swapper web app: the staff call-out page and the GM page.
+"""CoverMe web app: the staff call-out page and the GM page.
 
 Run:  python3 app.py
 Then open http://localhost:8000 (staff) or http://localhost:8000/gm (GM) in a browser.
@@ -45,7 +45,7 @@ TEAM_PAGE_FILE = Path(__file__).parent / "web" / "team.html"
 GM_STAFF_PAGE_FILE = Path(__file__).parent / "web" / "gm_staff.html"
 # Shared files every page loads (icons and initials avatars). Only these names are served.
 ASSETS = {"ui.js": ("ui.js", "text/javascript; charset=utf-8"),
-          "fonts/Nunito.ttf": ("fonts/Nunito.ttf", "font/ttf")}  # the bundled font (web/fonts/OFL.txt)
+          "fonts/IBMPlexSans.ttf": ("fonts/IBMPlexSans.ttf", "font/ttf")}  # the bundled font (web/fonts/OFL.txt)
 # Reply links: /reply/<code>, where code is the random token from swap.create_links().
 REPLY_PATH = re.compile(r"^/(api/)?reply/([A-Za-z0-9_-]{16,64})$")
 # Status links: /status/<code>, the worker's own view of their call-out.
@@ -199,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if already_called_out(shift):
-            self._json(409, {"ok": False, "error": "You've already called out of this shift. Your GM has it."})
+            self._json(409, {"ok": False, "error": "You've already called out of this shift. Your General Manager has it."})
             return
 
         self._json(200, {"ok": True, "callout": save_callout(shift, message, reason)})

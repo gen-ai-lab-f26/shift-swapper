@@ -1,5 +1,5 @@
 """Checks for the redesign: private offers in the team chat, the GM's staff & schedule page,
-the blue look with colorful SVG icons (no emoji), and the initials avatars. Prints PASS or FAIL for each.
+the one-colour CoverMe look with line icons (no emoji, no clip art) and the IBM Plex Sans font, and the initials avatars. Prints PASS or FAIL for each.
 
 Run: python3 check_redesign.py   (exit code 0 means all passed)
 Everything that writes runs on COPIES of the synthetic data in a temporary folder. The real
@@ -143,18 +143,24 @@ def main():
     report("D6", "No emoji in any page, in ui.js, or in the app's Python files (icons are SVG pictures now)", ok,
            f"checked {len(files)} files; files with emoji = {found or 'none'}")
 
-    # D7. The blue look, the shared icons, and the old wording is gone
+    # D7. The one-colour look, the shared icons, and the old wording is gone
     pages = {p.name: p.read_text(encoding="utf-8") for p in WEB.glob("*.html")}
     old_orange = [n for n, t in pages.items() if "#e8572a" in t.lower() or "#ff7a4d" in t.lower()]
     no_icons = [n for n, t in pages.items() if '<script src="/assets/ui.js"></script>' not in t]
     wording = [n for n, t in pages.items() if re.search(r"like you('d| would) (text|say it to) your GM|say it like you would", t, re.I)]
-    no_font = [n for n, t in pages.items() if 'font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf")' not in t
-               or 'font: 16px/1.45 "Nunito"' not in t]
-    ok = (not old_orange and not no_icons and not wording and not no_font and "--brand: #2563eb" in pages["staff.html"]
-          and (WEB / "fonts" / "Nunito.ttf").exists() and (WEB / "fonts" / "OFL.txt").exists())
-    report("D7", "Every page is blue, uses the bundled Nunito font and the shared icons, and the old line is gone", ok,
+    # CoverMe look (Dec 8): one navy accent, the bundled IBM Plex Sans font (Sky's pick), no gradients, line icons only.
+    no_font = [n for n, t in pages.items() if 'font-family: "IBM Plex Sans"; src: url("/assets/fonts/IBMPlexSans.ttf")' not in t
+               or 'font: 15px/1.5 "IBM Plex Sans"' not in t or "Nunito" in t]
+    not_one_colour = [n for n, t in pages.items() if "--brand: #1f3a5f" not in t or "gradient(135deg" in t
+                      or "radial-gradient" in t]
+    clipart = [k for k in ("C.yellow", "C.pink", "INK", "AVATAR_COLORS") if k in (WEB / "ui.js").read_text(encoding="utf-8")]
+    ok = (not old_orange and not no_icons and not wording and not no_font and not not_one_colour and not clipart
+          and 'stroke: "currentColor"' in (WEB / "ui.js").read_text(encoding="utf-8")
+          and (WEB / "fonts" / "IBMPlexSans.ttf").exists() and (WEB / "fonts" / "OFL.txt").exists()
+          and not (WEB / "fonts" / "Nunito.ttf").exists())
+    report("D7", "Every page uses the one navy accent, the bundled IBM Plex Sans font (no Nunito), the shared line icons, and the old line is gone", ok,
            f"pages = {len(pages)}; still orange = {old_orange or 'none'}; missing icons = {no_icons or 'none'}; "
-           f"not using Nunito = {no_font or 'none'}; "
+           f"not on IBM Plex Sans = {no_font or 'none'}; not one colour = {not_one_colour or 'none'}; clip art left = {clipart or 'none'}; "
            f"old wording = {wording or 'none'}")
 
     # D8. Avatars show each person's initials (no animal drawings), and the pages use them
@@ -185,18 +191,20 @@ def main():
         except urllib.error.HTTPError as e:
             return e.code, "", ""
     page, api, asset, sneaky = get("/gm/staff"), get("/api/gm/staff"), get("/assets/ui.js"), get("/assets/../app.py")
-    font = get("/assets/fonts/Nunito.ttf")
+    font = get("/assets/fonts/IBMPlexSans.ttf")
+    old_font = get("/assets/fonts/Nunito.ttf")  # the old font is gone: must be 404
     team = get("/api/team?me=Ben%20(synthetic)")
     server.shutdown()
     same = all(hashlib.sha256(p.read_bytes()).hexdigest() == real_hashes[p.name] for p in (SCHEDULE_FILE, STAFF_FILE))
     no_new = sorted(p.name for p in DATA_DIR.iterdir()) == real_files_before
     ok = (page[0] == 200 and "Staff &amp; schedule" in page[2] and api[0] == 200 and len(json.loads(api[2])["people"]) == 10
           and asset[0] == 200 and "javascript" in asset[1] and sneaky[0] == 404
-          and font[0] == 200 and font[1] == "font/ttf" and font[2] == (WEB / "fonts" / "Nunito.ttf").read_bytes()
+          and font[0] == 200 and font[1] == "font/ttf" and font[2] == (WEB / "fonts" / "IBMPlexSans.ttf").read_bytes()
+          and old_font[0] == 404
           and team[0] == 200 and all(p["kind"] != "volunteer" for p in json.loads(team[2])["posts"])
           and same and no_new)
-    report("D9", "Server: /gm/staff, /api/gm/staff, /assets/ui.js and the font work, other files aren't served, data/ untouched", ok,
-           f"/gm/staff {page[0]}, /api/gm/staff {api[0]}, /assets/ui.js {asset[0]}, font {font[0]}, /assets/../app.py {sneaky[0]}, "
+    report("D9", "Server: /gm/staff, /api/gm/staff, /assets/ui.js and the font work, other files (and the old Nunito font) aren't served, data/ untouched", ok,
+           f"/gm/staff {page[0]}, /api/gm/staff {api[0]}, /assets/ui.js {asset[0]}, font {font[0]}, old font {old_font[0]}, /assets/../app.py {sneaky[0]}, "
            f"/api/team {team[0]}; data unchanged = {same}, no new files = {no_new}")
 
     # D10. Every older check still passes, with its file unchanged

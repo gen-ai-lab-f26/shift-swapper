@@ -49,7 +49,7 @@ COVER_SYSTEM = (
     "the facts given. Rules: greet the coworkers by the first names given; say whose shift "
     "it is using the first name given; give the day, date, start and end time and position "
     "exactly as given; ask them to reply YES if they can; say the first YES gets it and the "
-    "GM will confirm before the schedule changes. Never give or guess a reason for the "
+    "General Manager will confirm before the schedule changes. Never give or guess a reason for the "
     "call-out. No links, phone numbers or emoji. Under 60 words.\n"
     "Reply with the message text only: no quotes around it, no notes, no JSON."
 )
@@ -58,7 +58,7 @@ TEAM_SYSTEM = (
     "Write ONE post asking if anyone can cover a shift. Use only the facts given. Rules: do "
     "NOT name the person who called out (you aren't told who) and never give or guess a "
     "reason; give the day, date, start and end time and position exactly as given; ask "
-    'people to tap "I can help" if they can; say the GM will confirm before the schedule '
+    'people to tap "I can help" if they can; say the General Manager will confirm before the schedule '
     "changes. No links, phone numbers or emoji. Under 50 words.\n"
     "Reply with the post text only: no quotes around it, no notes, no JSON."
 )
