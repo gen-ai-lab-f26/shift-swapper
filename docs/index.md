@@ -48,7 +48,7 @@ Beyond these, 80 scripted checks pass across the engine, staff page, GM page, co
 
 ### Outside testers
 
-[What two or three people outside your team did when you handed it over without coaching, and where they got stuck.]
+Two people outside our team tried CoverMe on Dec 8 without coaching. A college student who works part-time at a gym called out as a worker. She was surprised how fast it found her shift and picked up that she was sick, but she expected her status page to name who would cover before the manager had acted. We added a "Last checked" line so it's clear the page is up to date. A coffee shop shift leader tested both sides over Zoom: she called out with vague and tricky messages, used the team chat, and found the schedule page. She'd use it (5/5) and said her manager would like it. She noticed the manager can still give a shift to someone over their max hours, found the drafted messages a bit generic, and asked about half shifts. Both are now listed as known limits.
 
 ### What broke, and what we changed
 
@@ -58,15 +58,13 @@ A second failure, with the real AI on Dec 7: every AI-written draft was quietly 
 
 ## What it costs
 
-**Per run:** [$0.00], measured by [running 10 test swaps, comparing the "On me" credit before and after, and dividing by 10].
+**Per run:** $0.04, measured by test run per Dec 8 user. She ran 3 callouts for $0.04 total, making each callout about $0.0013
 
-**At 50 users:** [Your estimate for a week of real use. 50 users is about 5 cafés.]
+**At 50 users:** $0.0013 x 5 cafes x 5 callouts per week on avergae = approx $0.35
 
 ## Our call
 
-**[Ready for real users / Needs another round / Stop here]**
-
-Ready for real users. All five main checks passed, including the break-it test where the tool asked which Tuesday instead of guessing. The GM page failure was caught in testing and fixed. The one gap is outside testers, which are in progress.
+Ready for real users. All five main checks passed, including the break-it test where the tool asked which Tuesday instead of guessing. We caught the GM page failure in testing and fixed it. Two outside testers tried it on Dec 8, and one rated it 5/5.
 
 Known limits: no login on the GM page or the team chat (anyone can pick any name), nothing is texted, shifts past midnight aren't supported, and so far it has only run on synthetic data.
 
@@ -74,15 +72,15 @@ Known limits: no login on the GM page or the team chat (anyone can pick any name
 
 ### Ideation & build studio · November 24
 
-Picked the problem: café shift swaps that get lost in the staff group chat and checked by hand. Set up the repo from the class template. [What you started building and what you learned in class.]
+Picked the problem: café shift swaps that get lost in the staff group chat and checked by hand. Set up the repo from the class template. We began with a messy concept about reducing time spent swapping shifts for a general manager, and then learned how to develop that so it didn't look like AI slop, could actually interpret messy input, and how to give it to real people in a functional state. 
 
 ### Build studio · December 1
 
-The staff call-out page: a worker writes a messy message and the app finds the exact shift, or asks which one when it isn't sure (checks P1–P9). [What your outside testers found.]
+The staff call-out page: a worker writes a messy message and the app finds the exact shift, or asks which one when it isn't sure (checks P1–P9). 
 
 ### Final demo · December 8
 
-Shipped: the GM page, coworker reply links and swap approval, the worker's status link, backup options (team chat, stay late / come in early), the GM's staff & schedule page, a redesign, and the AI step with break-it checks. [What you would do next.]
+Shipped: the GM page, coworker reply links and swap approval, the worker's status link, backup options (team chat, stay late / come in early), the GM's staff & schedule page, a redesign, and the AI step with break-it checks. 
 
 ## Who did what
 
@@ -92,4 +90,4 @@ Shipped: the GM page, coworker reply links and swap approval, the worker's statu
 - **Raquel:** GM page, coworker replies, worker status link.
 - **Jared:** TEST_LOG checks and failure log, Product Page evidence.
 
-Models and tools used: Gemini 3.7 Flash (`google/gemini-3.7-flash`) through OpenRouter, inside the app. Python standard library only. ChatGPT as the baseline. Coding assistant: Claude Code. [Any other coding assistants the team used.]
+Models and tools used: Gemini 3.7 Flash (`google/gemini-3.7-flash`) through OpenRouter, inside the app. Python standard library only. ChatGPT as the baseline. Coding assistant: Claude Code. 
