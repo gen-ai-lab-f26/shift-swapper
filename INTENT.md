@@ -21,9 +21,9 @@ A plain chat can't see the café's live schedule, message coworkers, wait for th
 The GM approves every drafted message to employees and every swap before the schedule changes. A coworker is only signed up for a shift after saying YES themselves. The agent never changes the schedule on its own, even if a message says "the manager already said yes."
 
 ## 6. What one run costs
-- **Cost per run:** $0.0013 per callout
-- **Per month for 50 users (AI and hosting):** $15
-- **How we measured it:** At 50 cafes with about 5 call-outs a week each, that's about 1,075 call-outs a month, or roughly $15 a month in AI costs (about $0.30 per cafe). Ran test with Dec 8 tester, 3 callouts per 1 run. 
+- **Cost per run:** about $0.013 per call-out
+ **Per month for 50 users (AI and hosting):** about $1.40 (50 users is about 5 cafés). Hosting is $0 because it runs on a laptop.
+- **How we measured it:** On Dec 8 our outside tester ran 3 call-outs for $0.04 total, so about $0.013 each. With about 5 call-outs a week per café, 5 cafés (50 users) is about 108 call-outs a month, or about $1.40. At 50 cafés it's about 1,075 call-outs a month, or roughly $15.
 
 ## 7. Our first 50 users
 Small independent cafés in NYC that don't pay for scheduling software. One café is about 10 users, so 50 users is about 5 cafés. We'd start with cafés near NYU and ones where friends work, then ask each GM to introduce us to other owners they know.
