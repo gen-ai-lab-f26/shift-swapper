@@ -74,6 +74,7 @@
   .row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--muted); font-size: .82rem; }
   .refresh { font: inherit; font-size: .9rem; color: var(--brand); background: var(--card); border: 2px solid var(--brand); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
   .refresh:hover, .refresh:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
+  .checked { margin-top: 6px; color: var(--muted); font-size: .82rem; text-align: right; }
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
 </style>
 </head>
@@ -177,10 +178,26 @@
     row.appendChild(el("span", null, `Updated ${stamp(st.updated_at)}`));
     const again = el("button", "refresh", "Refresh");
     again.type = "button";
-    again.addEventListener("click", load);
+    again.addEventListener("click", () => { again.disabled = true; again.textContent = "Checking…"; load(); });
     row.appendChild(again);
     box.appendChild(row);
+    // Shows that Refresh really checked, even when the call-out hasn't changed (found by an outside tester).
+    checkedLine = el("div", "checked");
+    checkedLine.setAttribute("role", "status");
+    box.appendChild(checkedLine);
+    showChecked();
   }
+
+  // "Last checked": when this page last asked the server, not when the call-out last changed.
+  let checkedAt = 0, noNews = false, checkedLine = null, lastSeen = "";
+  function showChecked() {
+    if (!checkedLine) return;
+    const secs = Math.round((Date.now() - checkedAt) / 1000);
+    const ago = secs < 10 ? "just now" : secs < 60 ? `${secs} seconds ago`
+              : `${Math.floor(secs / 60)} minute${secs < 120 ? "" : "s"} ago`;
+    checkedLine.textContent = `Last checked ${ago}` + (noNews ? ". No news yet." : "");
+  }
+  setInterval(showChecked, 10000);
 
   async function load() {
     try {
@@ -192,6 +209,10 @@
                     el("p", null, data.error || "This link isn't valid. Ask your General Manager for a new one."));
         return box.replaceChildren(head);
       }
+      const seen = `${data.status.status}|${data.status.updated_at}`;
+      noNews = lastSeen !== "" && seen === lastSeen;  // refreshed, but nothing changed
+      lastSeen = seen;
+      checkedAt = Date.now();
       render(data.status);
     } catch (e) {
       box.replaceChildren(el("p", null, "Couldn't reach the server. Try again in a moment."));
