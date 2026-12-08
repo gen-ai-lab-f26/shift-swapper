@@ -324,6 +324,7 @@
       return botSays("I don't see any shifts for you this week, so there's nothing to call out of.");
     }
     if (r.status === "tricky") {  // the message tried to give orders: use nothing from it
+      lastMessage = "";  // not passed on to the General Manager either
       const box = el("div");
       r.shifts.forEach((s) => box.appendChild(shiftCard(s, confirm)));
       return botSays("Hmm, can't do that. Which shift would you like to try and find coverage for?", box);
@@ -354,7 +355,7 @@
     // no_clues: no day or time in the message
     const box = el("div");
     r.shifts.forEach((s) => box.appendChild(shiftCard(s, confirm)));
-    return botSays("Got it. Which shift is it? Tap one, or tell me the day and time.", box);
+    return botSays("Hmm, I'm not sure which shift you mean. Tap one, or tell me the day and time.", box);
   }
 
   // Small tag under the bot's answer: did the AI read the message, or the plain rules?
@@ -378,6 +379,10 @@
     lockButtons(button.closest(".msg"));
     say("me", `That's the one: ${describe(s)}`);
     pendingShift = s;
+    askWhy(lastMessage ? "Got it. " : "Okay. ");  // no "Got it" after a tricky message
+  }
+
+  function askWhy(opening) {
     whyBox = el("div", "chips");
     WHY.forEach(([icon, label]) => {
       const c = iconChip(icon, label, () => {
@@ -389,7 +394,7 @@
       whyBox.appendChild(c);
     });
     whyBox.appendChild(chip("Skip", () => { lockButtons(whyBox); say("me", "I'd rather not say"); sendCallout(""); }));
-    botSays("Got it. Want to tell your General Manager why? Only your General Manager sees this, never your coworkers.",
+    botSays(opening + "Want to tell your General Manager why? Only your General Manager sees this, never your coworkers.",
             lastGuess ? `It sounds like "${lastGuess}". Tap it to send, or pick another.`
                       : "Tap one, or type it in your own words.", whyBox);
     $("text").focus();
@@ -409,6 +414,10 @@
       out = await res.json();
     } catch (err) {
       return botSays("I couldn't send that. Check your connection and try again.");
+    }
+    if (!out.ok && out.tricky) {  // the typed "why" tried to give orders: ask again, same shift
+      pendingShift = s;
+      return askWhy("Hmm, can't do that. ");
     }
     if (!out.ok) return botSays(out.error);
     const done = el("div", "done");
