@@ -58,9 +58,9 @@ A second failure, with the real AI on Dec 7: every AI-written draft was quietly 
 
 ## What it costs
 
-**Per run:** $0.04, measured by test run per Dec 8 user. She ran 3 callouts for $0.04 total, making each callout about $0.0013
+**Per run:** about $0.013 per call-out, measured on Dec 8: our outside tester ran 3 call-outs for $0.04 total in AI costs.
 
-**At 50 users:** $0.0013 x 5 cafes x 5 callouts per week on avergae = approx $0.35
+**At 50 users:** about 5 cafés × 5 call-outs a week × $0.013 = about $0.35 a week, or about $1.40 a month. At 50 cafés, it's about $15 a month.
 
 ## Our call
 
