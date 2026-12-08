@@ -21,7 +21,7 @@ For the general manager of a small café: when a worker can't make a shift, Cove
 
 *The GM page on synthetic café data: one call-out, three coworkers who pass every rule with the reasons why, and the draft the GM edits before anything goes out.*
 
-[Watch our 90-second demo video]: https://drive.google.com/file/d/1lJUW-Opsoc6LOIBt0Rq92668nQcPy8zG/view?usp=drive_link
+[Watch our 90-second demo video](https://drive.google.com/file/d/1lJUW-Opsoc6LOIBt0Rq92668nQcPy8zG/view?usp=drive_link)
 
 ## How it works
 
