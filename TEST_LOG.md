@@ -15,7 +15,7 @@ Log as you go. A check you ran beats a check you planned. Never invent a result,
 | --- | --- | --- | --- | --- | --- |
 | 1 | Drafts a message suggesting at least 3 coworkers whose real availability matches the shift | Ava can't work Sat 2026-12-12 14:00-18:00 (barista) | By hand: GM checks each person's schedule manually; ChatGPT: may suggest people already working or untrained | PASS: Jade, Chloe, Ben, each with reasons | E1, G1 |
 | 2 | The drafted message goes to the GM before anyone else | Ava's call-out, Sat Dec 12 2-6 PM | By hand: worker texts group chat directly, no GM review | PASS: GM reviews and approves draft before any coworker is contacted | G3 |
-| 3 | A call-out for a shift that doesn't exist gives an error, doesn't guess | Ava, 2026-12-12 14:00-16:00 (near miss) | ChatGPT: may invent a shift or guess | PASS: "Shift not found," no guessing | E2 |
+| 3 | A call-out for a shift that doesn't exist gives an error, doesn't guess | Ava, 2026-12-12 1:00-16:00 (near miss) | ChatGPT: may invent a shift or guess | PASS: "Shift not found," no guessing | E2 |
 | 4 | Someone not trained for the position is excluded | Emma: register/kitchen only | ChatGPT: may suggest untrained people | PASS: Emma excluded, that was her only failed rule | E4 |
 | 5 | Meant to break it: A call-out with no date. Does it ask which Tuesday, or guess? | "I am sick, can't work my 2-8pm shift on Tuesday" | ChatGPT: guesses a Tuesday, may pick the wrong one | PASS: Asked which Tuesday, offered Tue 12-8 to confirm, didn't guess | P8 |
 
@@ -252,7 +252,7 @@ Limits: the patterns catch the common ways of giving orders, not every possible 
 - What we changed: Fixed the style so reasons show as a plain list.
 - How we checked the fix: Re-ran the GM page checks, G1 passed.
 
-- - A second real failure, found with the real AI on Dec 7 (the AI's drafts were never used), is written up as **F1** in section 2, under the AI step checks.
+- A second real failure, found with the real AI on Dec 7 (the AI's drafts were never used), is written up as **F1** in section 2, under the AI step checks.
 
 ## 5. Known limits
 
@@ -272,3 +272,5 @@ Limits: the patterns catch the common ways of giving orders, not every possible 
 - The drafted messages are written by AI (Gemini through OpenRouter). Every draft goes through a safety check (no why, no extra names, no links, must have the day, time and YES or "I can help"). If the AI fails or a draft fails the check, the old fixed template is used instead.
 - The message reader uses AI first, then plain rules if the AI is off, slow (over 8 seconds), unsure, or names a shift that isn't the worker's. The plain rules understand days, dates ("dec 9", "12/12", "tomorrow") and times ("2-6", "2pm to 6pm", "7am"), but not things like "next week" or "my usual shift". Either way, the worker always taps to confirm the shift.
 - With the AI on, the worker's call-out message is sent to OpenRouter exactly as typed, so a reason written in the message itself (like "got the flu") leaves the laptop. Only the separate "why" field is kept from the AI. Found on Dec 7 by reading `ai_parse.py`. The README now says exactly what is sent; the code is unchanged.
+- A shift can't be split. There's no way to cover half a shift with one person and the rest with someone else. An outside tester (coffee shop shift leader) asked for this on Dec 8.
+- The drafted messages are short and follow the same pattern, so they can read as generic. Our Dec 8 outside tester said that's fine if staff know they're AI-written to save the manager time.
