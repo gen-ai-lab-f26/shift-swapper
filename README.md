@@ -1,6 +1,6 @@
 # CoverMe
 
-For the busy general manager of a small NYC café, last-minute call-outs and swaps are a scheduling nightmare. With CoverMe, the AI reads the worker's messy message, code suggests up to 3 coworkers who can really cover, and every message and swap waits for the general manager's approval.
+One Line: For the busy general manager of a small NYC café, last-minute call-outs and swaps are a scheduling nightmare. With CoverMe, the AI reads the worker's messy message, code suggests up to 3 coworkers who can really cover, and every message and swap waits for the general manager's approval.
 
 - **Team:** Skylar Glass, Raquel Shayani, Jared Shear
 - **Product Page:** `https://gen-ai-lab-f26.github.io/shift-swapper/`
