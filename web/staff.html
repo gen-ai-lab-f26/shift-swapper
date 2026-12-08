@@ -323,6 +323,11 @@
     if (!r.shifts.length) {
       return botSays("I don't see any shifts for you this week, so there's nothing to call out of.");
     }
+    if (r.status === "tricky") {  // the message tried to give orders: use nothing from it
+      const box = el("div");
+      r.shifts.forEach((s) => box.appendChild(shiftCard(s, confirm)));
+      return botSays("Hmm, can't do that. Which shift would you like to try and find coverage for?", box);
+    }
     if (r.status === "one_match") {
       const box = el("div");
       box.appendChild(shiftCard(r.matches[0], confirm));
