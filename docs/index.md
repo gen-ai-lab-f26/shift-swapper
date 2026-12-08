@@ -9,7 +9,7 @@ For the general manager of a small café: when a worker can't make a shift, Cove
 
 ## Who it's for
 
-**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.]
+**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. On Dec 8 we tested with a coffee shop shift leader and a college student who works at a gym. We haven't run it at a real café yet.
 
 **Today:** A worker who can't make a shift texts the staff group chat and waits. Once someone agrees, they text the GM, who checks by hand whether that person is already working, trained for the position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
 
@@ -21,7 +21,7 @@ For the general manager of a small café: when a worker can't make a shift, Cove
 
 *The GM page on synthetic café data: one call-out, three coworkers who pass every rule with the reasons why, and the draft the GM edits before anything goes out.*
 
-[Watch our 90-second demo video](https://example.com) (add the link before December 8)
+[Watch our 90-second demo video]: https://drive.google.com/file/d/1lJUW-Opsoc6LOIBt0Rq92668nQcPy8zG/view?usp=drive_link
 
 ## How it works
 
