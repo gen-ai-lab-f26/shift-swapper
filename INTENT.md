@@ -4,12 +4,12 @@
 
 
 ## 1. Who is it for?
-- **The people:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. We're confirming a specific café and GM by Dec 1.
+- **The people:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The specific café and GM we tested with.]
 - **How we'll reach them to test:** Friends who work at cafés, campus cafés that hire students, and walking into small cafés near NYU during slow hours to ask the manager.
 
 ## 2. Their workflow today, and with our product
 - **Today (before):** A worker who can't make a shift texts the employee group chat and waits. Once someone agrees, they text the GM. The GM checks by hand whether the cover is already working, is trained for that position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
-- **With our product (after):** The worker tells the agent, "I can't work Sat 2–6." The agent finds the shift, uses code to list 3 coworkers who have marked availability during that time, are trained for that position, and would stay under their hourly limit, and drafts a message to them that the general manager sends once manually approved. Once checked, the message is sent to the employees. The first YES goes to the GM as a one-line summary with Approve/Deny. The schedule only updates after the GM approves.
+- **With our product (after):** The worker tells the agent, "I can't work Sat 2–6." The agent finds the shift, uses code to list 3 coworkers who have marked availability during that time, are trained for that position, and would stay under their hourly limit, and drafts a message to them. The GM edits and approves the draft, then shares each coworker's reply link by hand (the prototype sends no texts). The first YES goes to the GM as a one-line summary with Approve/Deny. The schedule only updates after the GM approves.
 
 ## 3. Our core claim
 A shift gets covered and approved faster than through the group chat, and the GM never sees a swap that creates a schedule conflict or overtime.
@@ -22,6 +22,7 @@ The GM approves every drafted message to employees and every swap before the sch
 
 ## 6. What one run costs
 - **Cost per run:** `$` TBD
+- **Per month for 50 users (AI and hosting):** [TBD]
 - **How we measured it:** Run 10 test swaps in our cube, compare the "On me" credit before and after, and divide by 10.
 
 ## 7. Our first 50 users
@@ -33,4 +34,4 @@ Small independent cafés in NYC that don't pay for scheduling software. One caf�
 - Payroll, time clocks, or cafés with more than one location.
 
 ## 9. Riskiest assumption
-That GMs and workers will actually use this instead of the group chat they already have. We'll test this first by showing the flow to a real GM this week and asking whether they'd switch.
+That GMs and workers will actually use this instead of the group chat they already have. We'll test this first by showing the flow to a real GM before the Dec 8 demo and asking whether they'd switch. [What they said.]

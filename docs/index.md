@@ -5,11 +5,11 @@
 
 For the general manager of a small café: when a worker can't make a shift, CoverMe finds that exact shift, suggests up to 3 coworkers who can really cover it, and drafts the message, and nothing is sent and the schedule doesn't change until the GM approves.
 
-[See it work](#see-it-work) · [Try it](https://example.com) · [Code](https://github.com/gen-ai-lab-f26/shift-swapper)
+[See it work](#see-it-work) · [Try it](https://github.com/gen-ai-lab-f26/shift-swapper#running-it) · [Code](https://github.com/gen-ai-lab-f26/shift-swapper)
 
 ## Who it's for
 
-**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.
+**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.]
 
 **Today:** A worker who can't make a shift texts the staff group chat and waits. Once someone agrees, they text the GM, who checks by hand whether that person is already working, trained for the position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
 
@@ -17,7 +17,9 @@ For the general manager of a small café: when a worker can't make a shift, Cove
 
 ## See it work
 
-![Replace demo.png with a screenshot or GIF of your product running on a real case](demo.png)
+![The GM page: Ava can't make Sat 2 PM to 6 PM, and CoverMe lists Jade, Chloe and Ben with the reasons each one qualifies, plus a drafted message](demo.png)
+
+*The GM page on synthetic café data: one call-out, three coworkers who pass every rule with the reasons why, and the draft the GM edits before anything goes out.*
 
 [Watch our 90-second demo video](https://example.com) (add the link before December 8)
 
@@ -72,7 +74,7 @@ Known limits: no login on the GM page or the team chat (anyone can pick any name
 
 ### Ideation & build studio · November 24
 
-[Your initial idea, repo setup, what you started building, and what you learned in class.]
+Picked the problem: café shift swaps that get lost in the staff group chat and checked by hand. Set up the repo from the class template. [What you started building and what you learned in class.]
 
 ### Build studio · December 1
 
@@ -83,9 +85,11 @@ The staff call-out page: a worker writes a messy message and the app finds the e
 Shipped: the GM page, coworker reply links and swap approval, the worker's status link, backup options (team chat, stay late / come in early), the GM's staff & schedule page, a redesign, and the AI step with break-it checks. [What you would do next.]
 
 ## Who did what
-Skylar: Staff call-out page, AI step for messy texts, calendar schedule sheet.
-Raquel: GM page, coworker replies, worker status link.
-Jared: TEST_LOG checks and failure log, Product Page evidence.
-**Team:** Raquel, Skylar, Jared. [Name: what they owned. One line each.]
 
-Models and tools used: Gemini 3.7 Flash (`google/gemini-3.7-flash`) through OpenRouter, inside the app. Python standard library only. ChatGPT as the baseline. [Coding assistants the team used.]
+**Team:** Raquel, Skylar, Jared.
+
+- **Skylar:** Staff call-out page, AI step for messy texts, calendar schedule sheet.
+- **Raquel:** GM page, coworker replies, worker status link.
+- **Jared:** TEST_LOG checks and failure log, Product Page evidence.
+
+Models and tools used: Gemini 3.7 Flash (`google/gemini-3.7-flash`) through OpenRouter, inside the app. Python standard library only. ChatGPT as the baseline. Coding assistant: Claude Code. [Any other coding assistants the team used.]
