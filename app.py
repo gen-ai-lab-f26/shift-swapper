@@ -276,7 +276,8 @@ class Handler(BaseHTTPRequestHandler):
             self._run(lambda: {"post": teamchat.gm_post(str(data.get("id", "")), data.get("text"),
                                                         str(data.get("to") or ""))})
         elif path == "/api/gm/backup/give":
-            self._run(lambda: {"callout": teamchat.give_shift(str(data.get("id", "")), str(data.get("name", "")))})
+            self._run(lambda: {"callout": teamchat.give_shift(str(data.get("id", "")), str(data.get("name", "")),
+                                                                      confirm_over_hours=data.get("confirm_over_hours") is True)})
         elif path == "/api/team/message":
             self._run(lambda: {"post": teamchat.staff_message(data.get("author"), data.get("text"))})
         else:

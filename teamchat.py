@@ -14,7 +14,8 @@ What this file does on purpose:
   - The worker's reason for calling out is private and is never put in a post.
   - give_shift() still REFUSES anyone already working at an overlapping time, or the person
     who called out. The softer rules (trained, availability, max hours) can be skipped,
-    because the GM decides with the warnings shown (backup_warnings()).
+    because the GM decides with the warnings shown (backup_warnings()). Going over max hours
+    needs an extra confirm step from the GM (confirm_over_hours).
   - give_shift() only changes the one call-out row of data/schedule.csv, through
     swap._replace_worker(), and only for someone who tapped "I can help".
 """
@@ -125,6 +126,11 @@ def backup_warnings(person, shift, schedule):
     if hard:
         return hard[0], []
     return "", failed
+
+
+def over_hours(warnings):
+    """The warning that says this person would go over their max weekly hours, or ''."""
+    return next((w for w in warnings if "over max" in w), "")
 
 
 def on_shift_options(shift, staff=None, schedule=None):
@@ -300,7 +306,8 @@ def backup_view(row, schedule, replies_path, chat_path=CHAT_FILE, staff=None):
         if person is None:
             continue
         blocked, warnings = backup_warnings(person, shift, schedule)
-        volunteers.append({"name": person["name"], "at": c["posted_at"], "blocked": blocked, "warnings": warnings})
+        volunteers.append({"name": person["name"], "at": c["posted_at"], "blocked": blocked, "warnings": warnings,
+                           "over_hours": over_hours(warnings)})
     import swap
     said_no = [r["coworker"] for r in swap.replies_for(cid, replies_path) if r["answer"] == swap.NO]
     on_shift = on_shift_options(shift, staff, schedule)
@@ -317,12 +324,14 @@ def backup_view(row, schedule, replies_path, chat_path=CHAT_FILE, staff=None):
 # ---------- The GM gives the shift to a volunteer ----------
 
 def give_shift(cid, name, path=None, chat_path=CHAT_FILE, schedule_path=SCHEDULE_FILE,
-               staff_path=STAFF_FILE, replies_path=None):
+               staff_path=STAFF_FILE, replies_path=None, confirm_over_hours=False):
     """Put a team-chat volunteer on the call-out shift. Re-checks everything first.
 
     Refuses: someone who didn't tap "I can help" for this call-out, the worker who called out,
     or anyone already working at an overlapping time. Skipped softer rules are saved in
-    backup_note so the GM can see later what they agreed to."""
+    backup_note so the GM can see later what they agreed to.
+    Someone who would go over their max weekly hours needs a second, deliberate yes from the
+    GM (confirm_over_hours=True); without it nothing changes (status 409, over_hours)."""
     import swap
     path = path or gm.CALLOUTS_FILE
     replies_path = replies_path or swap.REPLIES_FILE
@@ -349,13 +358,18 @@ def give_shift(cid, name, path=None, chat_path=CHAT_FILE, schedule_path=SCHEDULE
         blocked, warnings = backup_warnings(person, shift, schedule)
         if blocked:
             raise ChatError(f"{person['name']} can't take this shift: {blocked}. Nothing was changed.", status=409)
+        over = over_hours(warnings)
+        if over and not confirm_over_hours:
+            raise ChatError(f"{gm._first_name(person['name'])} {over} hours this week. Confirm first if you "
+                            "still want to give them the shift. Nothing was changed.", status=409)
 
         swap._replace_worker(schedule_path, shift, person["name"])
         row["status"] = gm.STATUS_COVERED
         row["covered_by"] = person["name"]
         row["swap_decided_at"] = datetime.now().isoformat(timespec="seconds")
         row["backup_note"] = ("From the team chat." + (" Rules skipped: " + "; ".join(warnings) + "."
-                                                       if warnings else ""))
+                                                       if warnings else "")
+                              + (" The General Manager confirmed going over the hour limit." if over else ""))
         gm.write_callouts(callouts, path)
         return row
 

@@ -18,7 +18,7 @@ Main function:
 """
 
 import re
-from datetime import date as Date, timedelta
+from datetime import date as Date, datetime, time as Time, timedelta
 
 from swap_engine import _same_name, _to_minutes, load_schedule
 
@@ -40,6 +40,18 @@ MONTHS = {m: i for i, m in enumerate(
 TIME = r"(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?"
 RANGE_RE = re.compile(r"\b" + TIME + r"\s*(?:-|–|—|to|till|til|until)\s*" + TIME + r"\b")
 SINGLE_RE = re.compile(r"\b(?:at|from|my)\s+" + TIME + r"\b|\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b")
+
+# "Which one, counting from now": "my next shift" is 1, "the one after that" is 2.
+# Checked in this order, so "not the next one but the one after that" counts as 2.
+NTH_WORDS = [
+    (3, r"\b(third|3rd)\s+(upcoming\s+)?(shift|one)\b"),
+    (2, r"\b(one|shift)\s+after\s+(that|next|the\s+next(\s+one)?|my\s+next(\s+one)?)\b"
+        r"|\b(shift|one)\s+after\s+next\b"
+        r"|\b(second|2nd)\s+(upcoming\s+)?(shift|one)\b"
+        r"|\bnot\s+(my\s+|the\s+)?next\s+(one|shift)\b"),
+    (1, r"\b(my|the)\s+next\s+([a-z]+\s+)?(shift|one)\b|\bnext\s+shift\b"
+        r"|\b(my|the)\s+upcoming\s+([a-z]+\s+)?(shift|one)\b"),
+]
 
 
 def _possible_minutes(hour, minute, ampm):
@@ -70,7 +82,7 @@ def find_clues(message, today=None):
     """Pull the day, date and time clues out of a message."""
     today = today or Date.today()
     text = " " + message.lower().replace("’", "'") + " "
-    clues = {"days": set(), "dates": set(), "start": None, "end": None, "part": None}
+    clues = {"days": set(), "dates": set(), "start": None, "end": None, "part": None, "nth": None}
 
     # Dates first, then blank them out so "12/12" isn't read as a time.
     def take_date(month, day):
@@ -111,6 +123,11 @@ def find_clues(message, today=None):
             hour, minute, ampm = (g[0], g[1], g[2]) if g[0] else (g[3], g[4], g[5])
             clues["start"] = _possible_minutes(hour, minute, (ampm or "")[:1]) or None
 
+    for n, pattern in NTH_WORDS:
+        if re.search(pattern, text):
+            clues["nth"] = n
+            break
+
     if re.search(r"\bmorning\b|\bopen(ing)?\b", text):
         clues["part"] = "morning"
     elif re.search(r"\bafternoon\b|\bevening\b|\bnight\b|\btonight\b|\bclos(e|ing)\b", text):
@@ -134,8 +151,36 @@ def _fits(shift, clues):
     return True
 
 
+def _start_time(shift):
+    return datetime.combine(Date.fromisoformat(shift["date"]), Time.fromisoformat(shift["start"]))
+
+
+def pick_nth(mine, clues, now):
+    """For "my next shift" / "the one after that": the shift it points to, counting only
+    shifts that haven't started yet (a shift happening right now isn't "upcoming").
+    [] when there's no such clue or not enough shifts are left."""
+    if not clues.get("nth"):
+        return []
+    upcoming = sorted((s for s in mine if _start_time(s) > now and _fits(s, clues)), key=_start_time)
+    return [upcoming[clues["nth"] - 1]] if len(upcoming) >= clues["nth"] else []
+
+
+def resolve_now(today=None, now=None):
+    """The moment "next" counts from. With only a date (as the checks pass), the whole day counts."""
+    if now is not None:
+        return now
+    if today is not None:
+        return datetime.combine(today, Time(0, 0))
+    return datetime.now()
+
+
+NTH_TEXT = {1: "your next shift", 2: "the shift after your next one", 3: "your third shift from now"}
+
+
 def describe_clues(clues):
     parts = []
+    if clues.get("nth"):
+        parts.append(NTH_TEXT[clues["nth"]])
     for iso in sorted(clues["dates"]):
         d = Date.fromisoformat(iso)
         parts.append(d.strftime("%A, %b ") + str(d.day))
@@ -149,13 +194,19 @@ def describe_clues(clues):
     return ", ".join(parts)
 
 
-def understand(worker, message, schedule=None, today=None):
+def understand(worker, message, schedule=None, today=None, now=None):
     schedule = load_schedule() if schedule is None else schedule
+    now = resolve_now(today, now)
+    today = today or now.date()
     mine = sorted((s for s in schedule if _same_name(s["worker"], worker)),
                   key=lambda s: (s["date"], s["start"]))
     clues = find_clues(message, today)
-    has_clues = bool(clues["days"] or clues["dates"] or clues["start"] or clues["end"] or clues["part"])
-    matches = [s for s in mine if _fits(s, clues)] if has_clues else []
+    has_clues = bool(clues["days"] or clues["dates"] or clues["start"] or clues["end"] or clues["part"]
+                     or clues["nth"])
+    if clues["nth"]:
+        matches = pick_nth(mine, clues, now)
+    else:
+        matches = [s for s in mine if _fits(s, clues)] if has_clues else []
     if not has_clues:
         status = "no_clues"
     elif len(matches) == 1:
