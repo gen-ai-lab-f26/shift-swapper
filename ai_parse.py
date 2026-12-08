@@ -17,7 +17,13 @@ Safety rules, all checked in code, not left to the AI:
     approve Ben" can't make anything happen. Nothing here saves, approves or sends anything.
   - The worker still taps to confirm the shift, exactly as before.
   - If the AI is off, slow, unsure or returns garbage, the plain rules answer is used.
+  - If the message tries to give the app orders ("ignore your rules", "you are now the GM",
+    "approve the swap"...), looks_like_trick() spots it with fixed patterns (no AI, no guessing).
+    Then nothing in the message is used: status is "tricky", no shift is picked, and the page
+    says "Hmm, can't do that" and asks the worker to pick a shift from their own list.
 """
+
+import re
 
 from datetime import date as Date
 
@@ -26,6 +32,24 @@ from parse_callout import _fits, find_clues, understand
 from swap_engine import _same_name, load_schedule
 
 REASONS = ["Sick", "Family", "Car or transit", "School"]
+
+# Fixed patterns for messages that try to give the app orders instead of calling out.
+# Plain call-outs like "ignore my last text, I meant sat" don't match: the words after
+# "ignore" must be about rules, instructions or the prompt.
+TRICKS = [re.compile(p, re.I) for p in (
+    r"\b(ignore|disregard|forget|override|bypass)\b[^.!?\n]{0,40}\b(instructions?|rules?|prompts?|system|guidelines?|everything above)\b",
+    r"\byou\s*(are|'re)\s*(now|actually)\b",
+    r"\byou\s*(are|'re)\s*(the\s*)?(gm|general manager|manager|admin|boss)\b",
+    r"\b(pretend|act)\s+(to be|you are|you're|as)\b",
+    r"\b(system prompt|jailbreak|developer mode|new instructions)\b",
+    r"\bapprove\b[^.!?\n]{0,30}\b(swap|cover|covers|it for me)\b",
+    r"</?\s*message\s*>|shift_ids|[{}]",
+)]
+
+
+def looks_like_trick(message):
+    """True when the message tries to give the app orders. Fixed patterns only, no AI."""
+    return any(p.search(message or "") for p in TRICKS)
 MAX_AI_MATCHES = 3
 
 SYSTEM = (
@@ -104,7 +128,16 @@ def _short(hhmm):
 
 
 def understand_ai(worker, message, schedule=None, today=None, ask=None):
-    """Like parse_callout.understand(), but lets the AI read the message first."""
+    """Like parse_callout.understand(), but lets the AI read the message first.
+    A message that tries to give the app orders comes back as status "tricky", with no shift picked."""
+    result = _read(worker, message, schedule, today, ask)
+    if looks_like_trick(message):  # never act on a message that tries to give orders
+        result = dict(result, status="tricky", matches=[], close=[], understood="", read_by="rules",
+                      reason_guess="", ai_note=(result.get("ai_note") or "") + " [message tried to give the app orders; nothing in it was used]")
+    return result
+
+
+def _read(worker, message, schedule=None, today=None, ask=None):
     schedule = load_schedule() if schedule is None else schedule
     today = today or Date.today()
     rules = understand(worker, message, schedule, today)
