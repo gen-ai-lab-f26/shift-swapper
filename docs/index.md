@@ -1,9 +1,9 @@
-# Shift Swapper
+# CoverMe
 
 <!-- This file is your Product Page. Replace everything in [brackets] with your own words.
      Your page updates about a minute after you commit. Never put an API key here: this page is public. -->
 
-For the general manager of a small café: when a worker can't make a shift, Shift Swapper finds that exact shift, suggests up to 3 coworkers who can really cover it, and drafts the message, and nothing is sent and the schedule doesn't change until the GM approves.
+For the general manager of a small café: when a worker can't make a shift, CoverMe finds that exact shift, suggests up to 3 coworkers who can really cover it, and drafts the message, and nothing is sent and the schedule doesn't change until the GM approves.
 
 [See it work](#see-it-work) · [Try it](https://example.com) · [Code](https://github.com/gen-ai-lab-f26/shift-swapper)
 
@@ -13,7 +13,7 @@ For the general manager of a small café: when a worker can't make a shift, Shif
 
 **Today:** A worker who can't make a shift texts the staff group chat and waits. Once someone agrees, they text the GM, who checks by hand whether that person is already working, trained for the position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
 
-**With Shift Swapper:** The worker types something like "so sorry, can't do sat 2-6" and taps to confirm the shift it found. The GM sees up to 3 coworkers who aren't already working then, are trained for the position, are available, and stay under their max hours, each with the reasons why. The GM edits and approves a drafted message, the first coworker to say YES shows up as a one-line summary, and the schedule changes only when the GM taps **Approve swap**. If nobody can cover, the GM can ask the whole team or someone already on shift that day.
+**With CoverMe:** The worker types something like "so sorry, can't do sat 2-6" and taps to confirm the shift it found. The GM sees up to 3 coworkers who aren't already working then, are trained for the position, are available, and stay under their max hours, each with the reasons why. The GM edits and approves a drafted message, the first coworker to say YES shows up as a one-line summary, and the schedule changes only when the GM taps **Approve swap**. If nobody can cover, the GM can ask the whole team or someone already on shift that day.
 
 ## See it work
 
@@ -33,7 +33,7 @@ For the general manager of a small café: when a worker can't make a shift, Shif
 
 Baseline: doing it by hand (group chat, then the GM checks everyone's schedule), and a plain AI chat (pasting the schedule into ChatGPT). The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/shift-swapper/blob/main/TEST_LOG.md). All results so far are on synthetic (made-up) café data.
 
-| Check | Baseline | Shift Swapper |
+| Check | Baseline | CoverMe |
 | --- | --- | --- |
 | Drafts a message with at least 3 available coworkers | By hand or ChatGPT | PASS |
 | Draft goes to GM before anyone else | Worker texts group directly | PASS |
