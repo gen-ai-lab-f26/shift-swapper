@@ -319,6 +319,11 @@
     }
     if (!r.ok) return botSays(r.error);
     lastGuess = r.reason_guess || "";
+    if (r.status === "blocked") {  // reads like orders for the app: ask them to try again
+      lastMessage = "";
+      return botSays("That reads like instructions for the app, so I can't use it.",
+        "Just tell me which shift you can't make (like \"can't do Sat 2-6\"). Your GM picks who covers.");
+    }
     const shown = await reply(r);
     if (shown) shown.appendChild(readBy(r.read_by));
   });
@@ -377,6 +382,10 @@
   async function confirm(s, button) {
     lockButtons(button.closest(".msg"));
     say("me", `That's the one: ${describe(s)}`);
+    askWhy(s, "Got it. Want to tell your GM why? Only your GM sees this, never your coworkers.");
+  }
+
+  function askWhy(s, intro) {
     pendingShift = s;
     whyBox = el("div", "chips");
     WHY.forEach(([icon, label]) => {
@@ -389,7 +398,7 @@
       whyBox.appendChild(c);
     });
     whyBox.appendChild(chip("Skip", () => { lockButtons(whyBox); say("me", "I'd rather not say"); sendCallout(""); }));
-    botSays("Got it. Want to tell your GM why? Only your GM sees this, never your coworkers.",
+    botSays(intro,
             lastGuess ? `It sounds like "${lastGuess}". Tap it to send, or pick another.`
                       : "Tap one, or type it in your own words.", whyBox);
     $("text").focus();
@@ -409,6 +418,9 @@
       out = await res.json();
     } catch (err) {
       return botSays("I couldn't send that. Check your connection and try again.");
+    }
+    if (out.blocked) {  // their "why" read like orders: keep the shift, ask for the why again
+      return askWhy(s, "That reads like instructions for the app, so I can't use it. Want to tell your GM why in a few words instead?");
     }
     if (!out.ok) return botSays(out.error);
     const done = el("div", "done");

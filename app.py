@@ -30,7 +30,7 @@ from gm import (
 )
 import ai_client
 from ai_drafts import with_ai_drafts
-from ai_parse import understand_ai
+from ai_parse import BLOCKED_TEXT, looks_like_trick, understand_ai
 from swap import answer, approve_swap, deny_swap, reply_view
 from swap_engine import ShiftNotFoundError, find_shift, load_schedule
 import roster
@@ -189,6 +189,11 @@ class Handler(BaseHTTPRequestHandler):
             reason = " ".join(str(data.get("reason", "")).split())[:MAX_REASON_LENGTH]
         except (ValueError, KeyError, TypeError):
             self._json(400, {"ok": False, "error": "Please pick your name and a shift."})
+            return
+
+        # A message (or why) that tries to give the app orders is never saved for the GM.
+        if looks_like_trick(message) or looks_like_trick(reason):
+            self._json(400, {"ok": False, "blocked": True, "error": BLOCKED_TEXT})
             return
 
         # Only accept a shift that really is on the schedule. No guessing.
