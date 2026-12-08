@@ -22,7 +22,7 @@ The GM approves every drafted message to employees and every swap before the sch
 
 ## 6. What one run costs
 - **Cost per run:** about $0.013 per call-out
- **Per month for 50 users (AI and hosting):** about $1.40 (50 users is about 5 cafés). Hosting is $0 because it runs on a laptop.
+- **Per month for 50 users (AI and hosting):** about $1.40 (50 users is about 5 cafés). Hosting is $0 because it runs on a laptop.
 - **How we measured it:** On Dec 8 our outside tester ran 3 call-outs for $0.04 total, so about $0.013 each. With about 5 call-outs a week per café, 5 cafés (50 users) is about 108 call-outs a month, or about $1.40. At 50 cafés it's about 1,075 call-outs a month, or roughly $15.
 
 ## 7. Our first 50 users
