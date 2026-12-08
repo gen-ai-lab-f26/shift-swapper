@@ -50,6 +50,17 @@ def _span(start, end):
     return f"{_time12(start)} to {_time12(end)}"
 
 
+def _time12(hhmm):
+    """'14:00' -> '2 PM', '07:30' -> '7:30 AM'."""
+    h, m = (int(x) for x in hhmm.split(":"))
+    return f"{h % 12 or 12}{f':{m:02d}' if m else ''} {'PM' if h >= 12 else 'AM'}"
+
+
+def _span(start, end):
+    """'14:00', '18:00' -> '2 PM to 6 PM'."""
+    return f"{_time12(start)} to {_time12(end)}"
+
+
 def _same_name(a, b):
     """Compare names ignoring capital letters and extra spaces."""
     return " ".join(a.split()).casefold() == " ".join(b.split()).casefold()
@@ -155,9 +166,9 @@ def evaluate_candidate(person, shift, schedule):
     clash = [s for s in schedule if _same_name(s["worker"], person["name"]) and _overlaps(s, shift)]
     if clash:
         c = clash[0]
-        failed.append(f"already working {c['start']}-{c['end']} ({c['position']}) that day")
+        failed.append(f"already working {_span(c['start'], c['end'])} ({c['position']}) that day")
     else:
-        passed.append(f"no other shift overlapping {shift['start']}-{shift['end']} on {day}")
+        passed.append(f"no other shift overlapping {_span(shift['start'], shift['end'])} on {day}")
 
     # Rule 3: trained for the position
     if position in person["positions"]:
@@ -168,9 +179,9 @@ def evaluate_candidate(person, shift, schedule):
     # Rule 4: available for the WHOLE shift (one availability window must cover it)
     windows = person["availability"].get(day, [])
     if any(w_start <= start and end <= w_end for w_start, w_end in windows):
-        passed.append(f"available {day} {shift['start']}-{shift['end']}")
+        passed.append(f"available {day} {_span(shift['start'], shift['end'])}")
     elif windows:
-        listed = ", ".join(f"{w[0]//60:02d}:{w[0]%60:02d}-{w[1]//60:02d}:{w[1]%60:02d}" for w in windows)
+        listed = ", ".join(_span(f"{w[0]//60:02d}:{w[0]%60:02d}", f"{w[1]//60:02d}:{w[1]%60:02d}") for w in windows)
         failed.append(f"only available {day} {listed}, not the whole shift")
     else:
         failed.append(f"not available on {day}")

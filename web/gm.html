@@ -171,7 +171,8 @@
   const DAYS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" };
   const STATUS_LABEL = { new: "Needs you", message_approved: "Waiting for replies", yes_received: "Someone said YES",
                          covered: "Covered", no_cover: "No cover found", dismissed: "Dismissed" };
-  const ANSWER_LABEL = { waiting: "Waiting", yes: "YES", no: "Can't", approved: "Approved", denied: "Denied" };
+  const ANSWER_LABEL = { waiting: "Waiting", yes: "YES", no: "Can't", approved: "Approved", denied: "Denied",
+                         not_needed: "Not needed" };
   const OPEN = ["message_approved", "yes_received"];
 
   // ---------- small helpers (same look as the staff page) ----------
@@ -433,7 +434,9 @@
     const list = el("ul", "replies");
     for (const r of c.replies) {
       const li = el("li");
-      const shown = r.gm_decision || r.answer;
+      let shown = r.gm_decision || r.answer;
+      // Once the call-out is closed (covered, no cover, dismissed), nobody is waiting on them any more.
+      if (shown === "waiting" && !OPEN.includes(c.status)) shown = "not_needed";
       li.append(avatar(r.coworker), el("span", "name", displayName(r.coworker)),
                 el("span", "answer " + shown, ANSWER_LABEL[shown] || shown));
       if (OPEN.includes(c.status) && r.answer === "waiting") {
