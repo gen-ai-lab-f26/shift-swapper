@@ -1,4 +1,4 @@
-"""GM side of Shift Swapper: review call-outs, see suggested covers, approve a drafted message.
+"""GM side of CoverMe: review call-outs, see suggested covers, approve a drafted message.
 
 Used by app.py (the /gm page) and check_gm.py. Python standard library only.
 
@@ -309,7 +309,7 @@ def worker_view(code, path=CALLOUTS_FILE):
     """
     row = next((r for r in read_callouts(path) if code and r["status_code"] == code), None)
     if row is None:
-        raise GMError("This link isn't valid. Ask your GM for a new one.", status=404)
+        raise GMError("This link isn't valid. Ask your General Manager for a new one.", status=404)
     asked = len([n for n in row["covers"].split(";") if n])
     return {
         "worker": row["worker"],

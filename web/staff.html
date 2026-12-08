@@ -3,66 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shift Swapper</title>
+<title>CoverMe</title>
 <style>
-  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
-  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+  /* IBM Plex Sans is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "IBM Plex Sans"; src: url("/assets/fonts/IBMPlexSans.ttf") format("truetype"); font-weight: 100 700; font-stretch: 85% 100%; font-display: swap; }
   :root {
-    --bg: #eef4ff;
-    --bg-2: #d6e4ff;
-    --card: #ffffff;
-    --text: #0f1d3a;
-    --muted: #5a6b8c;
-    --brand: #2563eb;
-    --brand-2: #0ea5e9;
-    --ink-on-brand: #ffffff;
-    --bot: #ffffff;
-    --me: #2563eb;
-    --line: #d5e1f5;
-    --ok: #0f9d74;
-    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
+    /* CoverMe look: one accent colour (navy) on clean neutrals, IBM Plex Sans. */
+    --bg: #f5f6f8; --bg-2: #eceff3; --card: #ffffff; --text: #111827; --muted: #5b6472;
+    --brand: #1f3a5f; --brand-2: #1f3a5f; --ink-on-brand: #ffffff; --line: #e2e6ec; --ok: #1f3a5f;
+    --bot: #ffffff; --me: #1f3a5f; --gm: #1f3a5f;
+    --warn: #b42318; --warn-bg: #fdf2f1; --free: #eef2f7; --free-line: #cfd8e3;
+    --avatar-bg: #e3e9f1; --avatar-ink: #1f3a5f;
+    --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 1px 3px rgba(17, 24, 39, .04);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
-      --brand: #60a5fa; --brand-2: #38bdf8; --bot: #1a2846; --me: #3b82f6; --line: #26375a;
-      --ok: #34d399; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+      --bg: #0f1115; --bg-2: #171a20; --card: #171a20; --text: #e7eaee; --muted: #9aa3af;
+      --brand: #a9c1e3; --brand-2: #a9c1e3; --ink-on-brand: #0f1115; --line: #2a2f38; --ok: #a9c1e3;
+      --bot: #1d2129; --me: #a9c1e3; --gm: #a9c1e3;
+      --warn: #f97066; --warn-bg: #2a1614; --free: #1d2430; --free-line: #33404f;
+      --avatar-bg: #26334a; --avatar-ink: #cfdcef;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
-                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    background: var(--bg);
     color: var(--text);
-    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
+    font: 15px/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   }
   main { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
-    color: #fff;
-    width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
-    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
-    transform: rotate(-6deg);
+    color: var(--ink-on-brand);
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 21px;
+    background: var(--brand); box-shadow: var(--shadow);
   }
   header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
   header p { margin: 0; color: var(--muted); font-size: .9rem; }
 
   /* Step 1: who are you */
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
   .panel h2 { margin: 0 0 4px; font-size: 1.15rem; }
   .panel p { margin: 0 0 14px; color: var(--muted); }
   .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
   .person {
-    font: inherit; color: inherit; background: var(--bg); border: 2px solid transparent; border-radius: 18px;
+    font: inherit; color: inherit; background: var(--bg); border: 2px solid transparent; border-radius: 10px;
     padding: 12px 6px 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
     transition: transform .12s ease, border-color .12s ease;
   }
   .person:hover, .person:focus-visible { transform: translateY(-2px); border-color: var(--brand); outline: none; }
   .avatar {
     width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
-    font-weight: 700; color: #fff; font-size: 1.1rem;
+    font-weight: 700; color: var(--ink-on-brand); font-size: 1.1rem;
   }
   .person span { font-weight: 600; font-size: .95rem; }
 
@@ -71,10 +66,10 @@
   .chat-top .avatar { width: 38px; height: 38px; font-size: .95rem; }
   .chat-top b { display: block; }
   .chat-top small { color: var(--muted); }
-  .switch { margin-left: auto; font: inherit; font-size: .85rem; color: var(--brand); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  .switch { margin-left: auto; flex: none; white-space: nowrap; font: inherit; font-size: .85rem; color: var(--brand); background: none; border: 0; cursor: pointer; text-decoration: underline; }
 
   .messages { display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 86%; padding: 10px 14px; border-radius: 20px; animation: pop .25s ease-out both; word-wrap: break-word; }
+  .msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; animation: pop .25s ease-out both; word-wrap: break-word; }
   .msg.bot { align-self: flex-start; background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 6px; box-shadow: var(--shadow); }
   .msg.me { align-self: flex-end; background: var(--me); color: var(--ink-on-brand); border-bottom-right-radius: 6px; }
   .msg p { margin: 0; }
@@ -89,13 +84,13 @@
 
   .shift-card {
     display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; text-align: left;
-    font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; cursor: pointer;
+    font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer;
     transition: border-color .12s ease, transform .12s ease;
   }
   .shift-card:hover, .shift-card:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: none; }
   .shift-card:disabled { cursor: default; opacity: .55; transform: none; border-color: var(--line); }
   .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
-  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 0; text-transform: uppercase; }
+  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: var(--ink-on-brand); background: var(--brand); padding: 2px 0; text-transform: uppercase; }
   .cal b { display: block; font-size: 1.2rem; padding: 2px 0 4px; }
   .shift-card .when { font-weight: 700; }
   .shift-card .role { color: var(--muted); font-size: .9rem; }
@@ -109,7 +104,7 @@
   .read-by.ai { color: var(--brand); }
 
   .done { text-align: center; }
-  .done .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 4px; animation: bounce .6s ease-out; }
+  .done .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 4px;  }
   @keyframes bounce { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
 
   /* Message box pinned to the bottom like a texting app */
@@ -119,13 +114,13 @@
   }
   .composer form { max-width: 480px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
   .composer textarea {
-    flex: 1; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: 22px;
+    flex: 1; font: inherit; color: inherit; background: var(--card); border: 2px solid var(--line); border-radius: 12px;
     padding: 11px 16px; resize: none; height: 48px; max-height: 120px; box-shadow: var(--shadow);
   }
   .composer textarea:focus { outline: none; border-color: var(--brand); }
   .send {
-    flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; font-size: 20px; color: #fff;
-    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
+    flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; font-size: 20px; color: var(--ink-on-brand);
+    background: var(--brand); box-shadow: var(--shadow);
   }
   .send:disabled { opacity: .45; cursor: default; }
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
@@ -139,7 +134,7 @@
   <header>
     <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
-      <h1>Shift Swapper</h1>
+      <h1>CoverMe</h1>
       <p>Can't make a shift? No stress.</p>
     </div>
   </header>
@@ -153,13 +148,13 @@
   <section id="chat" hidden>
     <div class="chat-top">
       <div id="me-avatar" class="avatar"></div>
-      <div><b id="me-name"></b><small>Messaging your GM's shift helper</small></div>
+      <div><b id="me-name"></b><small>Messaging Relay, your General Manager's assistant</small></div>
       <button id="switch" class="switch" type="button">Not you?</button>
     </div>
     <div id="messages" class="messages" aria-live="polite"></div>
   </section>
 
-  <p class="note"><a href="/team">Open the team chat</a> · Demo with made-up (synthetic) staff. Nothing changes on the schedule until your GM approves it.</p>
+  <p class="note"><a href="/team">Open the team chat</a> · Demo with made-up (synthetic) staff. Nothing changes on the schedule until your General Manager approves it.</p>
 </main>
 
 <div id="composer" class="composer" hidden>
@@ -200,7 +195,7 @@
 
   function say(from, ...lines) {
     const m = el("div", "msg " + from);
-    if (from === "bot") m.appendChild(el("div", "who", "Shift helper"));
+    if (from === "bot") m.appendChild(el("div", "who", "Relay"));
     lines.forEach((l) => m.appendChild(typeof l === "string" ? el("p", null, l) : l));
     $("messages").appendChild(m);
     scrollDown();
@@ -328,6 +323,12 @@
     if (!r.shifts.length) {
       return botSays("I don't see any shifts for you this week, so there's nothing to call out of.");
     }
+    if (r.status === "tricky") {  // the message tried to give orders: use nothing from it
+      lastMessage = "";  // not passed on to the General Manager either
+      const box = el("div");
+      r.shifts.forEach((s) => box.appendChild(shiftCard(s, confirm)));
+      return botSays("Hmm, can't do that. Which shift would you like to try and find coverage for?", box);
+    }
     if (r.status === "one_match") {
       const box = el("div");
       box.appendChild(shiftCard(r.matches[0], confirm));
@@ -354,7 +355,7 @@
     // no_clues: no day or time in the message
     const box = el("div");
     r.shifts.forEach((s) => box.appendChild(shiftCard(s, confirm)));
-    return botSays("Got it. Which shift is it? Tap one, or tell me the day and time.", box);
+    return botSays("Hmm, I'm not sure which shift you mean. Tap one, or tell me the day and time.", box);
   }
 
   // Small tag under the bot's answer: did the AI read the message, or the plain rules?
@@ -378,6 +379,10 @@
     lockButtons(button.closest(".msg"));
     say("me", `That's the one: ${describe(s)}`);
     pendingShift = s;
+    askWhy(lastMessage ? "Got it. " : "Okay. ");  // no "Got it" after a tricky message
+  }
+
+  function askWhy(opening) {
     whyBox = el("div", "chips");
     WHY.forEach(([icon, label]) => {
       const c = iconChip(icon, label, () => {
@@ -389,7 +394,7 @@
       whyBox.appendChild(c);
     });
     whyBox.appendChild(chip("Skip", () => { lockButtons(whyBox); say("me", "I'd rather not say"); sendCallout(""); }));
-    botSays("Got it. Want to tell your GM why? Only your GM sees this, never your coworkers.",
+    botSays(opening + "Want to tell your General Manager why? Only your General Manager sees this, never your coworkers.",
             lastGuess ? `It sounds like "${lastGuess}". Tap it to send, or pick another.`
                       : "Tap one, or type it in your own words.", whyBox);
     $("text").focus();
@@ -410,10 +415,14 @@
     } catch (err) {
       return botSays("I couldn't send that. Check your connection and try again.");
     }
+    if (!out.ok && out.tricky) {  // the typed "why" tried to give orders: ask again, same shift
+      pendingShift = s;
+      return askWhy("Hmm, can't do that. ");
+    }
     if (!out.ok) return botSays(out.error);
     const done = el("div", "done");
     done.appendChild(el("div", "big")).appendChild(UI.icon("check-circle"));
-    done.appendChild(el("p", null, "")).appendChild(el("b", null, "Sent to your GM!"));
+    done.appendChild(el("p", null, "")).appendChild(el("b", null, "Sent to your General Manager!"));
     done.appendChild(el("p", null, "They'll look for someone to cover. You're still on the schedule until they confirm. Check your status link to see how it's going."));
     const more = el("div", "chips");
     if (out.callout.status_code) {

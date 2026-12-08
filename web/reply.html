@@ -4,74 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Shift Swapper · Can you cover?</title>
+<title>CoverMe · Can you cover?</title>
 <style>
-  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
-  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+  /* IBM Plex Sans is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "IBM Plex Sans"; src: url("/assets/fonts/IBMPlexSans.ttf") format("truetype"); font-weight: 100 700; font-stretch: 85% 100%; font-display: swap; }
   :root {
-    --bg: #eef4ff;
-    --bg-2: #d6e4ff;
-    --card: #ffffff;
-    --text: #0f1d3a;
-    --muted: #5a6b8c;
-    --brand: #2563eb;
-    --brand-2: #0ea5e9;
-    --ink-on-brand: #ffffff;
-    --line: #d5e1f5;
-    --ok: #0f9d74;
-    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
+    /* CoverMe look: one accent colour (navy) on clean neutrals, IBM Plex Sans. */
+    --bg: #f5f6f8; --bg-2: #eceff3; --card: #ffffff; --text: #111827; --muted: #5b6472;
+    --brand: #1f3a5f; --brand-2: #1f3a5f; --ink-on-brand: #ffffff; --line: #e2e6ec; --ok: #1f3a5f;
+    --bot: #ffffff; --me: #1f3a5f; --gm: #1f3a5f;
+    --warn: #b42318; --warn-bg: #fdf2f1; --free: #eef2f7; --free-line: #cfd8e3;
+    --avatar-bg: #e3e9f1; --avatar-ink: #1f3a5f;
+    --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 1px 3px rgba(17, 24, 39, .04);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
-      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399;
-      --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+      --bg: #0f1115; --bg-2: #171a20; --card: #171a20; --text: #e7eaee; --muted: #9aa3af;
+      --brand: #a9c1e3; --brand-2: #a9c1e3; --ink-on-brand: #0f1115; --line: #2a2f38; --ok: #a9c1e3;
+      --bot: #1d2129; --me: #a9c1e3; --gm: #a9c1e3;
+      --warn: #f97066; --warn-bg: #2a1614; --free: #1d2430; --free-line: #33404f;
+      --avatar-bg: #26334a; --avatar-ink: #cfdcef;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
-                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    background: var(--bg);
     color: var(--text);
-    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
+    font: 15px/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   }
   main { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
-    color: #fff;
-    flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
-    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
-    transform: rotate(-6deg);
+    color: var(--ink-on-brand);
+    flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 21px;
+    background: var(--brand); box-shadow: var(--shadow);
   }
   header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
   header p { margin: 0; color: var(--muted); font-size: .9rem; }
 
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
   .panel h2 { margin: 0 0 4px; font-size: 1.2rem; }
   .panel > p { margin: 0 0 6px; color: var(--muted); }
 
-  .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 16px; }
+  .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
   .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
-  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 0; text-transform: uppercase; }
+  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: var(--ink-on-brand); background: var(--brand); padding: 2px 0; text-transform: uppercase; }
   .cal b { display: block; font-size: 1.2rem; padding: 2px 0 4px; }
   .shift .when { font-weight: 700; }
   .shift .role { color: var(--muted); font-size: .9rem; }
 
   .label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 6px; }
-  .gm-msg { white-space: pre-wrap; background: var(--bg); border-radius: 16px; border-bottom-left-radius: 6px; padding: 10px 14px; word-wrap: break-word; }
+  .gm-msg { white-space: pre-wrap; background: var(--bg); border-radius: 10px; border-bottom-left-radius: 6px; padding: 10px 14px; word-wrap: break-word; }
 
   .actions { display: grid; gap: 10px; margin-top: 18px; }
   .btn { font: inherit; font-weight: 700; font-size: 1.05rem; border-radius: 999px; padding: 14px 18px; cursor: pointer; border: 2px solid transparent; }
-  .btn.yes { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); }
+  .btn.yes { color: var(--ink-on-brand); background: var(--brand); box-shadow: var(--shadow); }
   .btn.no { color: var(--muted); background: transparent; border-color: var(--line); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
-  .error { color: #dc2626; font-weight: 600; margin-top: 12px; }
+  .error { color: var(--warn); font-weight: 600; margin-top: 12px; }
 
   .done { text-align: center; }
-  .done .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 6px; animation: bounce .6s ease-out; }
+  .done .big { color: var(--brand); font-size: 42px; line-height: 1; margin-bottom: 6px;  }
   @keyframes bounce { 0% { transform: scale(.3); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
   [hidden] { display: none !important; }
@@ -83,8 +80,8 @@
   <header>
     <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
-      <h1>Shift Swapper</h1>
-      <p>Your GM is looking for cover.</p>
+      <h1>CoverMe</h1>
+      <p>Your General Manager is looking for cover.</p>
     </div>
   </header>
 
@@ -92,7 +89,7 @@
     <p>Loading…</p>
   </section>
 
-  <p class="note">Demo with made-up (synthetic) staff. This link is just for you. Nothing changes on the schedule until your GM approves it.</p>
+  <p class="note">Demo with made-up (synthetic) staff. This link is just for you. Nothing changes on the schedule until your General Manager approves it.</p>
 </main>
 
 <script src="/assets/ui.js"></script>
@@ -136,20 +133,20 @@
   // Which screen to show, from what the server says about this link.
   function render(r) {
     const first = displayName(r.coworker).split(" ")[0];
-    if (r.covered_by_you) return done("sparkle", "You're on!", "Your GM approved it. This shift is yours now.", r.shift);
+    if (r.covered_by_you) return done("sparkle", "You're on!", "Your General Manager approved it. This shift is yours now.", r.shift);
     if (r.closed) return done("thumbs-up", "All set", r.closed, r.shift);
     if (r.answer === "yes" && r.gm_decision === "denied")
-      return done("hand", "Thanks anyway", "Your GM went another way this time. You're not on this shift.", r.shift);
+      return done("hand", "Thanks anyway", "Your General Manager went another way this time. You're not on this shift.", r.shift);
     if (r.answer === "yes")
-      return done("thumbs-up", `Thanks, ${first}!`, "Your GM will confirm before the schedule changes. You're not on it until then.", r.shift);
-    if (r.answer === "no") return done("check-circle", "No problem", "Thanks for letting your GM know.", r.shift);
+      return done("thumbs-up", `Thanks, ${first}!`, "Your General Manager will confirm before the schedule changes. You're not on it until then.", r.shift);
+    if (r.answer === "no") return done("check-circle", "No problem", "Thanks for letting your General Manager know.", r.shift);
 
     box.replaceChildren(
       el("h2", null, `Hi ${first}! Can you cover this shift?`),
       el("p", null, `${displayName(r.for_worker)} can't make it.`),
       shiftCard(r.shift),
     );
-    if (r.message) box.append(el("div", "label", "From your GM"), el("div", "gm-msg", r.message));
+    if (r.message) box.append(el("div", "label", "From your General Manager"), el("div", "gm-msg", r.message));
 
     const actions = el("div", "actions");
     const yes = el("button", "btn yes", "YES, I can cover it");
@@ -185,7 +182,7 @@
     try {
       const res = await fetch(`/api/reply/${code}`);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) return done("help", "Hmm", data.error || "This link isn't valid. Ask your GM for a new one.");
+      if (!res.ok || !data.ok) return done("help", "Hmm", data.error || "This link isn't valid. Ask your General Manager for a new one.");
       render(data.reply);
     } catch (e) {
       done("wifi-off", "Can't connect", "Couldn't reach the server. Try again in a moment.");

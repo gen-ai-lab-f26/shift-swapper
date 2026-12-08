@@ -1,19 +1,19 @@
-# Shift Swapper
+# CoverMe
 
 <!-- This file is your Product Page. Replace everything in [brackets] with your own words.
      Your page updates about a minute after you commit. Never put an API key here: this page is public. -->
 
-For the general manager of a small café: when a worker can't make a shift, Shift Swapper finds that exact shift, suggests up to 3 coworkers who can really cover it, and drafts the message, and nothing is sent and the schedule doesn't change until the GM approves.
+For the general manager of a small café: when a worker can't make a shift, CoverMe finds that exact shift, suggests up to 3 coworkers who can really cover it, and drafts the message, and nothing is sent and the schedule doesn't change until the GM approves.
 
 [See it work](#see-it-work) · [Try it](https://example.com) · [Code](https://github.com/gen-ai-lab-f26/shift-swapper)
 
 ## Who it's for
 
-**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.]
+**The person:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The real café or GM we tested with before December 8.
 
 **Today:** A worker who can't make a shift texts the staff group chat and waits. Once someone agrees, they text the GM, who checks by hand whether that person is already working, trained for the position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
 
-**With Shift Swapper:** The worker types something like "so sorry, can't do sat 2-6" and taps to confirm the shift it found. The GM sees up to 3 coworkers who aren't already working then, are trained for the position, are available, and stay under their max hours, each with the reasons why. The GM edits and approves a drafted message, the first coworker to say YES shows up as a one-line summary, and the schedule changes only when the GM taps **Approve swap**. If nobody can cover, the GM can ask the whole team or someone already on shift that day.
+**With CoverMe:** The worker types something like "so sorry, can't do sat 2-6" and taps to confirm the shift it found. The GM sees up to 3 coworkers who aren't already working then, are trained for the position, are available, and stay under their max hours, each with the reasons why. The GM edits and approves a drafted message, the first coworker to say YES shows up as a one-line summary, and the schedule changes only when the GM taps **Approve swap**. If nobody can cover, the GM can ask the whole team or someone already on shift that day.
 
 ## See it work
 
@@ -33,7 +33,7 @@ For the general manager of a small café: when a worker can't make a shift, Shif
 
 Baseline: doing it by hand (group chat, then the GM checks everyone's schedule), and a plain AI chat (pasting the schedule into ChatGPT). The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/shift-swapper/blob/main/TEST_LOG.md). All results so far are on synthetic (made-up) café data.
 
-| Check | Baseline | Shift Swapper |
+| Check | Baseline | CoverMe |
 | --- | --- | --- |
 | Drafts a message with at least 3 available coworkers | By hand or ChatGPT | PASS |
 | Draft goes to GM before anyone else | Worker texts group directly | PASS |
@@ -64,7 +64,7 @@ A second failure, with the real AI on Dec 7: every AI-written draft was quietly 
 
 **[Ready for real users / Needs another round / Stop here]**
 
-[Two or three sentences on why, pointing to your evidence.]
+Ready for real users. All five main checks passed, including the break-it test where the tool asked which Tuesday instead of guessing. The GM page failure was caught in testing and fixed. The one gap is outside testers, which are in progress.
 
 Known limits: no login on the GM page or the team chat (anyone can pick any name), nothing is texted, shifts past midnight aren't supported, and so far it has only run on synthetic data.
 
@@ -83,7 +83,9 @@ The staff call-out page: a worker writes a messy message and the app finds the e
 Shipped: the GM page, coworker reply links and swap approval, the worker's status link, backup options (team chat, stay late / come in early), the GM's staff & schedule page, a redesign, and the AI step with break-it checks. [What you would do next.]
 
 ## Who did what
-
+Skylar: Staff call-out page, AI step for messy texts, calendar schedule sheet.
+Raquel: GM page, coworker replies, worker status link.
+Jared: TEST_LOG checks and failure log, Product Page evidence.
 **Team:** Raquel, Skylar, Jared. [Name: what they owned. One line each.]
 
 Models and tools used: Gemini 3.7 Flash (`google/gemini-3.7-flash`) through OpenRouter, inside the app. Python standard library only. ChatGPT as the baseline. [Coding assistants the team used.]

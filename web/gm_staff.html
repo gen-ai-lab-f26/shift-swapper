@@ -3,38 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shift Swapper · Staff &amp; schedule</title>
+<title>CoverMe · Staff &amp; schedule</title>
 <style>
-  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
-  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+  /* IBM Plex Sans is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "IBM Plex Sans"; src: url("/assets/fonts/IBMPlexSans.ttf") format("truetype"); font-weight: 100 700; font-stretch: 85% 100%; font-display: swap; }
   :root {
-    --bg: #eef4ff; --bg-2: #d6e4ff; --card: #ffffff; --text: #0f1d3a; --muted: #5a6b8c;
-    --brand: #2563eb; --brand-2: #0ea5e9; --ink-on-brand: #ffffff; --line: #d5e1f5; --ok: #0f9d74;
-    --free: #e6f0ff; --free-line: #b9d0f7; --warn: #b45309; --warn-bg: #fff7e0;
-    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
+    /* CoverMe look: one accent colour (navy) on clean neutrals, IBM Plex Sans. */
+    --bg: #f5f6f8; --bg-2: #eceff3; --card: #ffffff; --text: #111827; --muted: #5b6472;
+    --brand: #1f3a5f; --brand-2: #1f3a5f; --ink-on-brand: #ffffff; --line: #e2e6ec; --ok: #1f3a5f;
+    --bot: #ffffff; --me: #1f3a5f; --gm: #1f3a5f;
+    --warn: #b42318; --warn-bg: #fdf2f1; --free: #eef2f7; --free-line: #cfd8e3;
+    --avatar-bg: #e3e9f1; --avatar-ink: #1f3a5f;
+    --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 1px 3px rgba(17, 24, 39, .04);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
-      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399;
-      --free: #17294d; --free-line: #2c4677; --warn: #fbbf24; --warn-bg: #3a2a14;
-      --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+      --bg: #0f1115; --bg-2: #171a20; --card: #171a20; --text: #e7eaee; --muted: #9aa3af;
+      --brand: #a9c1e3; --brand-2: #a9c1e3; --ink-on-brand: #0f1115; --line: #2a2f38; --ok: #a9c1e3;
+      --bot: #1d2129; --me: #a9c1e3; --gm: #a9c1e3;
+      --warn: #f97066; --warn-bg: #2a1614; --free: #1d2430; --free-line: #33404f;
+      --avatar-bg: #26334a; --avatar-ink: #cfdcef;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
-                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    background: var(--bg);
     color: var(--text);
-    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
+    font: 15px/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   }
   main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
-    color: #fff; flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
-    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); transform: rotate(-6deg);
+    color: var(--ink-on-brand); flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 21px;
+    background: var(--brand); box-shadow: var(--shadow);
   }
   header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
   header p { margin: 0; color: var(--muted); font-size: .9rem; }
@@ -51,7 +55,7 @@
   .filter:hover, .filter:focus-visible { border-color: var(--brand); outline: none; }
   .filter[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--ink-on-brand); }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
   .scroll { overflow-x: auto; }
   table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 980px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
@@ -73,13 +77,13 @@
   .pill.hit { background: var(--brand); color: var(--ink-on-brand); border-color: var(--brand); }
   .hours { margin-top: 8px; font-size: .78rem; color: var(--muted); }
   .bar { height: 6px; border-radius: 999px; background: var(--free); overflow: hidden; margin-top: 3px; }
-  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 999px; }
+  .bar i { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
   .bar.full i { background: var(--warn); }
 
   .free { white-space: nowrap; font-size: .76rem; color: var(--muted); background: var(--free); border: 1px dashed var(--free-line); border-radius: 10px; padding: 3px 7px; margin-top: 6px; }
   .free:first-child { margin-top: 0; }
   .off { font-size: .78rem; color: var(--muted); opacity: .6; }
-  .shift { border-radius: 12px; padding: 6px 8px; color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); font-size: .82rem; box-shadow: 0 2px 8px rgba(30, 64, 140, .18); }
+  .shift { border-radius: 12px; padding: 6px 8px; color: var(--ink-on-brand); background: var(--brand); font-size: .82rem; box-shadow: none; }
   .shift + .shift { margin-top: 6px; }
   .shift b { display: block; font-size: .85rem; }
   .shift .pos { display: flex; align-items: center; gap: 4px; text-transform: capitalize; opacity: .95; }
@@ -90,12 +94,12 @@
   .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--muted); font-size: .82rem; margin: 14px 4px 0; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .sw { width: 22px; height: 14px; border-radius: 5px; display: inline-block; }
-  .sw.s { background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+  .sw.s { background: var(--brand); }
   .sw.f { background: var(--free); border: 1px dashed var(--free-line); }
   .sw.o { background: var(--warn-bg); border: 2px dashed var(--warn); }
 
   .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: center; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: center; }
   .stat .ic-wrap { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--free); color: var(--brand); font-size: 18px; }
   .stat b { display: block; font-size: 1.2rem; line-height: 1.1; }
   .stat small { color: var(--muted); font-size: .8rem; }
@@ -109,12 +113,12 @@
   <header>
     <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
-      <h1>Shift Swapper · GM</h1>
+      <h1>CoverMe · General Manager</h1>
       <p>Who works when, when they're free, and what they're trained to do.</p>
     </div>
     <button id="refresh" class="refresh" type="button"><i data-icon="refresh"></i> Refresh</button>
   </header>
-  <nav class="tabs" aria-label="GM pages">
+  <nav class="tabs" aria-label="General Manager pages">
     <a href="/gm"><i data-icon="inbox"></i> Call-outs</a>
     <a href="/gm/staff" aria-current="page"><i data-icon="calendar"></i> Staff &amp; schedule</a>
     <a href="/team" target="_blank" rel="noopener noreferrer"><i data-icon="chat"></i> Team chat</a>
@@ -149,7 +153,7 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const POS_ICON = { barista: "coffee", register: "register", kitchen: "chef" };
-  const CALLED_OUT = { new: "Called out", message_approved: "Called out, GM asking", yes_received: "Called out, someone said YES",
+  const CALLED_OUT = { new: "Called out", message_approved: "Called out, General Manager asking", yes_received: "Called out, someone said YES",
                        no_cover: "Called out, no cover yet" };
   let data = null;
   let only = "";  // position filter: "" = everyone
