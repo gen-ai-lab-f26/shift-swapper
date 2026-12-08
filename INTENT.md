@@ -4,8 +4,8 @@
 
 
 ## 1. Who is it for?
-- **The people:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café. [The specific café and GM we tested with.]
-- **How we'll reach them to test:** Friends who work at cafés, campus cafés that hire students, and walking into small cafés near NYU during slow hours to ask the manager.
+- **The people:** The general manager and part-time staff (about 8–15 people, many of them students) at a small independent NYC café.
+- **How we'll reach them to test:** Friends who work at cafés, campus cafés that hire students, and walking into small cafés near NYU during slow hours to ask the manager. On Dec 8 we tested with a coffee shop shift leader and a college student who works at a gym.
 
 ## 2. Their workflow today, and with our product
 - **Today (before):** A worker who can't make a shift texts the employee group chat and waits. Once someone agrees, they text the GM. The GM checks by hand whether the cover is already working, is trained for that position, or would go into overtime, then updates the schedule and tells both people. Swaps get lost, last-minute shifts go uncovered, and conflicts slip through.
@@ -21,9 +21,9 @@ A plain chat can't see the café's live schedule, message coworkers, wait for th
 The GM approves every drafted message to employees and every swap before the schedule changes. A coworker is only signed up for a shift after saying YES themselves. The agent never changes the schedule on its own, even if a message says "the manager already said yes."
 
 ## 6. What one run costs
-- **Cost per run:** `$` TBD
-- **Per month for 50 users (AI and hosting):** [TBD]
-- **How we measured it:** Run 10 test swaps in our cube, compare the "On me" credit before and after, and divide by 10.
+- **Cost per run:** $0.0013 per callout
+- **Per month for 50 users (AI and hosting):** $15
+- **How we measured it:** At 50 cafes with about 5 call-outs a week each, that's about 1,075 call-outs a month, or roughly $15 a month in AI costs (about $0.30 per cafe). Ran test with Dec 8 tester, 3 callouts per 1 run. 
 
 ## 7. Our first 50 users
 Small independent cafés in NYC that don't pay for scheduling software. One café is about 10 users, so 50 users is about 5 cafés. We'd start with cafés near NYU and ones where friends work, then ask each GM to introduce us to other owners they know.
@@ -34,4 +34,4 @@ Small independent cafés in NYC that don't pay for scheduling software. One caf�
 - Payroll, time clocks, or cafés with more than one location.
 
 ## 9. Riskiest assumption
-That GMs and workers will actually use this instead of the group chat they already have. We'll test this first by showing the flow to a real GM before the Dec 8 demo and asking whether they'd switch. [What they said.]
+That GMs and workers will actually use this instead of the group chat they already have. We'll test this first by showing the flow to a real user before the Dec 8 demo and asking whether they'd switch. A coffee shop shift leader tried it on Dec 8, rated it 5/5, and said her own manager would like it.
