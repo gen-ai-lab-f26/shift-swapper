@@ -30,7 +30,7 @@ from gm import (
 )
 import ai_client
 from ai_drafts import with_ai_drafts
-from ai_parse import understand_ai
+from ai_parse import looks_like_trick, understand_ai
 from swap import answer, approve_swap, deny_swap, reply_view
 from swap_engine import ShiftNotFoundError, find_shift, load_schedule
 import roster
@@ -86,6 +86,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")  # always the newest page, never an old copy
         self.end_headers()
         self.wfile.write(data)
 
@@ -129,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "max-age=3600")
+            self.send_header("Cache-Control", "max-age=3600" if kind == "font/ttf" else "no-cache")
             self.end_headers()
             self.wfile.write(data)
         else:
@@ -196,6 +197,12 @@ class Handler(BaseHTTPRequestHandler):
             shift = find_shift(worker, date, start, end)
         except (ShiftNotFoundError, AttributeError) as e:
             self._json(400, {"ok": False, "error": str(e)})
+            return
+
+        # A "why" that tries to give the app orders isn't saved: the page asks again.
+        if looks_like_trick(reason) or looks_like_trick(message):
+            self._json(400, {"ok": False, "tricky": True,
+                             "error": "Hmm, can't do that. Which shift would you like to try and find coverage for?"})
             return
 
         if already_called_out(shift):
@@ -280,6 +287,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    print("CoverMe, Dec 8 version (Relay, IBM Plex Sans, tricky-message fix)")
     print(f"Staff call-out page: http://localhost:{PORT}")
     print(f"GM page:             http://localhost:{PORT}/gm")
     print(f"GM staff & schedule: http://localhost:{PORT}/gm/staff")
