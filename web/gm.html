@@ -3,48 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shift Swapper · GM</title>
+<title>CoverMe · General Manager</title>
 <style>
-  /* Nunito is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
-  @font-face { font-family: "Nunito"; src: url("/assets/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+  /* IBM Plex Sans is bundled in web/fonts (SIL Open Font License), so the demo works without internet. */
+  @font-face { font-family: "IBM Plex Sans"; src: url("/assets/fonts/IBMPlexSans.ttf") format("truetype"); font-weight: 100 700; font-stretch: 85% 100%; font-display: swap; }
   :root {
-    --bg: #eef4ff;
-    --bg-2: #d6e4ff;
-    --card: #ffffff;
-    --text: #0f1d3a;
-    --muted: #5a6b8c;
-    --brand: #2563eb;
-    --brand-2: #0ea5e9;
-    --ink-on-brand: #ffffff;
-    --line: #d5e1f5;
-    --ok: #0f9d74;
-    --warn: #b45309;
-    --warn-bg: #fff7e0;
-    --shadow: 0 6px 20px rgba(30, 64, 140, .12);
+    /* CoverMe look: one accent colour (navy) on clean neutrals, IBM Plex Sans. */
+    --bg: #f5f6f8; --bg-2: #eceff3; --card: #ffffff; --text: #111827; --muted: #5b6472;
+    --brand: #1f3a5f; --brand-2: #1f3a5f; --ink-on-brand: #ffffff; --line: #e2e6ec; --ok: #1f3a5f;
+    --bot: #ffffff; --me: #1f3a5f; --gm: #1f3a5f;
+    --warn: #b42318; --warn-bg: #fdf2f1; --free: #eef2f7; --free-line: #cfd8e3;
+    --avatar-bg: #e3e9f1; --avatar-ink: #1f3a5f;
+    --shadow: 0 1px 2px rgba(17, 24, 39, .05), 0 1px 3px rgba(17, 24, 39, .04);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b1324; --bg-2: #132447; --card: #14203a; --text: #e7eeff; --muted: #9aabc9;
-      --brand: #60a5fa; --brand-2: #38bdf8; --line: #26375a; --ok: #34d399;
-      --warn: #fbbf24; --warn-bg: #3a2a14; --shadow: 0 6px 20px rgba(0, 0, 0, .35);
+      --bg: #0f1115; --bg-2: #171a20; --card: #171a20; --text: #e7eaee; --muted: #9aa3af;
+      --brand: #a9c1e3; --brand-2: #a9c1e3; --ink-on-brand: #0f1115; --line: #2a2f38; --ok: #a9c1e3;
+      --bot: #1d2129; --me: #a9c1e3; --gm: #a9c1e3;
+      --warn: #f97066; --warn-bg: #2a1614; --free: #1d2430; --free-line: #33404f;
+      --avatar-bg: #26334a; --avatar-ink: #cfdcef;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    background: radial-gradient(circle at 15% 0%, var(--bg-2), transparent 45%),
-                radial-gradient(circle at 100% 30%, var(--bg-2), transparent 40%), var(--bg);
+    background: var(--bg);
     color: var(--text);
-    font: 16px/1.45 "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", sans-serif;
+    font: 15px/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   }
   main { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
 
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .logo {
-    color: #fff;
-    flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 26px;
-    background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow);
-    transform: rotate(-6deg);
+    color: var(--ink-on-brand);
+    flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 21px;
+    background: var(--brand); box-shadow: var(--shadow);
   }
   header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
   header p { margin: 0; color: var(--muted); font-size: .9rem; }
@@ -56,11 +51,11 @@
   .refresh:hover, .refresh:focus-visible { background: var(--brand); color: var(--ink-on-brand); outline: none; }
 
   h2.section { font-size: 1rem; margin: 26px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 18px; padding: 18px; color: var(--muted); text-align: center; }
+  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 18px; color: var(--muted); text-align: center; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
   .top { display: flex; align-items: center; gap: 12px; }
-  .avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--ink-on-brand); }
   .top b { display: block; }
   .top small { color: var(--muted); }
   .badge { margin-left: auto; flex: none; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--bg); color: var(--muted); }
@@ -68,12 +63,12 @@
   .badge.new { background: var(--brand); color: var(--ink-on-brand); }
   .badge.message_approved { background: var(--bg-2); color: var(--text); }
   .badge.yes_received { background: var(--brand); color: var(--ink-on-brand); }
-  .badge.covered { background: var(--ok); color: #fff; }
+  .badge.covered { background: var(--ok); color: var(--ink-on-brand); }
   .status-link { margin-top: 8px; text-align: right; }
 
-  .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 16px; }
+  .shift { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
   .cal { flex: none; width: 48px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--card); border: 1px solid var(--line); }
-  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: #fff; background: var(--brand); padding: 2px 0; text-transform: uppercase; }
+  .cal i { display: block; font-style: normal; font-size: .7rem; font-weight: 700; color: var(--ink-on-brand); background: var(--brand); padding: 2px 0; text-transform: uppercase; }
   .cal b { display: block; font-size: 1.2rem; padding: 2px 0 4px; }
   .shift .when { font-weight: 700; }
   .shift .role { color: var(--muted); font-size: .9rem; }
@@ -82,37 +77,37 @@
   blockquote { margin: 0; padding: 8px 12px; border-left: 4px solid var(--line); color: var(--text); font-style: italic; word-wrap: break-word; }
 
   .covers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .covers > li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; }
+  .covers > li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
   .covers > li > .avatar { width: 32px; height: 32px; font-size: .85rem; }
   .covers ul { margin: 2px 0 0; padding-left: 18px; color: var(--muted); font-size: .88rem; }
-  .problem { background: var(--warn-bg); color: var(--warn); border-radius: 14px; padding: 10px 12px; font-weight: 600; }
+  .problem { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; font-weight: 600; }
 
   textarea {
-    width: 100%; font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 16px;
+    width: 100%; font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--line); border-radius: 10px;
     padding: 10px 12px; min-height: 110px; resize: vertical;
   }
   textarea:focus { outline: none; border-color: var(--brand); }
   .hint { color: var(--muted); font-size: .82rem; margin-top: 6px; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .btn { font: inherit; font-weight: 700; border-radius: 999px; padding: 10px 18px; cursor: pointer; border: 2px solid transparent; }
-  .btn.primary { color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: var(--shadow); }
+  .btn.primary { color: var(--ink-on-brand); background: var(--brand); box-shadow: var(--shadow); }
   .btn.secondary { color: var(--muted); background: transparent; border-color: var(--line); }
   .btn:disabled { opacity: .45; cursor: default; }
   .btn:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
-  .error { color: #dc2626; font-weight: 600; margin-top: 10px; }
-  .sent-text { white-space: pre-wrap; background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+  .error { color: var(--warn); font-weight: 600; margin-top: 10px; }
+  .sent-text { white-space: pre-wrap; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
 
   .replies { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .replies > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; }
+  .replies > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
   .replies > li > .avatar { width: 30px; height: 30px; font-size: .8rem; }
   .replies .name { font-weight: 700; margin-right: auto; }
   .answer { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--bg); color: var(--muted); }
-  .answer.yes, .answer.approved { background: var(--ok); color: #fff; }
+  .answer.yes, .answer.approved { background: var(--ok); color: var(--ink-on-brand); }
   .answer.no, .answer.denied { text-decoration: line-through; }
   .link { font: inherit; font-size: .82rem; font-weight: 600; color: var(--brand); background: none; border: 0; padding: 2px 4px; cursor: pointer; text-decoration: underline; }
-  .yes-box { margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--bg); border: 2px solid var(--brand); }
+  .yes-box { margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--bg); border: 2px solid var(--brand); }
   .yes-box b { display: block; font-size: 1.05rem; }
-  .covered-box { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--bg); border: 2px solid var(--ok); font-weight: 600; }
+  .covered-box { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 2px solid var(--ok); font-weight: 600; }
 
   .note { text-align: center; color: var(--muted); font-size: .75rem; margin-top: 18px; }
   .note a, .team-link { color: var(--brand); font-weight: 600; }
@@ -121,16 +116,16 @@
   .timing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: .88rem; color: var(--muted); }
   .clock { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); }
   .clock.soon { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
-  .clock.urgent { background: #dc2626; color: #fff; border-color: transparent; }
-  .why { background: var(--bg); border-radius: 14px; padding: 8px 12px; font-weight: 600; word-wrap: break-word; }
+  .clock.urgent { background: var(--warn); color: var(--ink-on-brand); border-color: transparent; }
+  .why { background: var(--bg); border-radius: 10px; padding: 8px 12px; font-weight: 600; word-wrap: break-word; }
 
   /* Backup options when no one passes every rule */
-  .backup { margin-top: 16px; padding: 14px; border-radius: 18px; border: 2px dashed var(--brand-2); background: var(--bg); }
+  .backup { margin-top: 16px; padding: 14px; border-radius: 10px; border: 2px dashed var(--brand-2); background: var(--bg); }
   .backup h3 { margin: 0 0 2px; font-size: 1.05rem; }
   .backup > .hint:first-of-type { margin-top: 0; }
   .backup .label { margin-top: 14px; }
   .options { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .options > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  .options > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .options .who { display: flex; align-items: center; gap: 10px; }
   .options .who > .avatar { width: 32px; height: 32px; font-size: .85rem; }
   .options .who small { display: block; color: var(--muted); font-size: .85rem; }
@@ -147,12 +142,12 @@
   <header>
     <div class="logo" aria-hidden="true"><i data-icon="swap"></i></div>
     <div>
-      <h1>Shift Swapper · GM</h1>
+      <h1>CoverMe · General Manager</h1>
       <p>Call-outs that need you, with coworkers who can cover.</p>
     </div>
     <button id="refresh" class="refresh" type="button"><i data-icon="refresh"></i> Refresh</button>
   </header>
-  <nav class="tabs" aria-label="GM pages">
+  <nav class="tabs" aria-label="General Manager pages">
     <a href="/gm" aria-current="page"><i data-icon="inbox"></i> Call-outs</a>
     <a href="/gm/staff"><i data-icon="calendar"></i> Staff &amp; schedule</a>
     <a href="/team" target="_blank" rel="noopener noreferrer"><i data-icon="chat"></i> Team chat</a>
