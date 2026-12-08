@@ -4,40 +4,7 @@
 
 - **Team:** Skylar Glass, Raquel Shayani, Jared Shear
 - **Product Page:** `https://gen-ai-lab-f26.github.io/shift-swapper/`
-- **Live app or demo:** [Link, if you have one]
-
-## Start here
-
-1. **Turn on your Product Page:** Settings → Pages → Deploy from a branch → main → /docs → Save. About a minute later it's live at the address above.
-2. **Add your teammates:** Settings → Collaborators and teams → Add people, with the Write role.
-3. **Start [`INTENT.md`](./INTENT.md) during Week 5 (November 24):** who it's for, their workflow today, and your riskiest assumption.
-4. **Build the smallest version that runs on a real case,** and start testing it early.
-5. **Log your checks and testers in [`TEST_LOG.md`](./TEST_LOG.md) as you go,** not the night before.
-6. **Keep your Product Page current** in [`docs/index.md`](./docs/index.md). It's plain text: replace everything in [brackets].
-
-## Make your commits count
-
-Everyone on the team commits to this repo on at least two different days every week. It's part of your own grade. Git only knows a commit is yours if it knows who you are, so run this once in your cube or on your laptop, with your own name and the email on your GitHub account:
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
-
-If GitHub keeps your email private, use the noreply address it shows under Settings → Emails. Commits you make on GitHub's website count automatically.
-
-## The easiest way to edit
-
-You don't need to install anything. On GitHub, open a file, press the pencil to edit it, then press **Commit changes**. Your Product Page updates about a minute later.
-
-To add your screenshot, open the `docs` folder, choose **Add file → Upload files**, and upload a picture named `demo.png`. It replaces the placeholder.
-
-## Let your agent help
-
-Clone this repo into your cube or onto your laptop, start your agent (Pi, Claude Code or Codex) inside the folder, and try:
-
-- "Read INTENT.md and TEST_LOG.md, then fill in docs/index.md. Don't make anything up: leave a [bracket] wherever we don't have the answer yet."
-- "Show me what changed, write a short commit message that says why, then commit and push."
+- **Live app or demo:** No live site: CoverMe runs on a laptop (see "Running it" below). [Watch our 90-second demo video](https://drive.google.com/file/d/1lJUW-Opsoc6LOIBt0Rq92668nQcPy8zG/view?usp=drive_link)
 
 ## What's in this repo
 
