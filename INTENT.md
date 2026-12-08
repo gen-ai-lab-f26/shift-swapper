@@ -1,6 +1,6 @@
 # INTENT.md: one-page product brief
 
-**Product:** Shift Swapper · **Team:** Raquel, Skylar, Jared · **Product Page:** https://gen-ai-lab-f26.github.io/shift-swapper/
+**Product:** CoverMe · **Team:** Raquel, Skylar, Jared · **Product Page:** https://gen-ai-lab-f26.github.io/shift-swapper/
 
 
 ## 1. Who is it for?

@@ -1,4 +1,4 @@
-"""Coworker replies and the GM's swap approval: the last steps of Shift Swapper.
+"""Coworker replies and the GM's swap approval: the last steps of CoverMe.
 
 Used by gm.py, app.py and check_swap.py. Python standard library only.
 
@@ -101,7 +101,7 @@ def _closed_reason(callout):
     if callout["status"] == gm.STATUS_COVERED:
         return "This shift is already covered. Thanks anyway!"
     if callout["status"] in (gm.STATUS_DISMISSED, gm.STATUS_NO_COVER):
-        return "Your GM closed this request, so there's nothing to answer."
+        return "Your General Manager closed this request, so there's nothing to answer."
     return ""
 
 
@@ -120,7 +120,7 @@ def reply_view(code, path=REPLIES_FILE, callouts_path=None):
     callouts_path = callouts_path or gm.CALLOUTS_FILE
     reply = next((r for r in read_replies(path) if r["code"] == code), None) if code else None
     if reply is None:
-        raise SwapError("This link isn't valid. Ask your GM for a new one.", status=404)
+        raise SwapError("This link isn't valid. Ask your General Manager for a new one.", status=404)
     callout = _find_callout(reply["callout_id"], gm.read_callouts(callouts_path))
     return {
         "coworker": reply["coworker"],
@@ -141,7 +141,7 @@ def answer(code, said_yes, path=REPLIES_FILE, callouts_path=None):
         rows = read_replies(path)
         reply = next((r for r in rows if r["code"] == code), None) if code else None
         if reply is None:
-            raise SwapError("This link isn't valid. Ask your GM for a new one.", status=404)
+            raise SwapError("This link isn't valid. Ask your General Manager for a new one.", status=404)
         callouts = gm.read_callouts(callouts_path)
         callout = _find_callout(reply["callout_id"], callouts)
         closed = _closed_reason(callout)
